@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Checklist from '../components/Checklist.astro';
+import { getChecklist } from '../lib/content';
+import { withBase } from '../lib/paths';
+
+const checklist = getChecklist();
+---
+
+<BaseLayout title={checklist.title} description={checklist.summary}>
+  <div class="container container--narrow">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href={withBase('/')}>首页</a>
+      <span aria-hidden="true">/</span>
+      <span>行前清单</span>
+    </nav>
+
+    <header class="page-head">
+      <p class="eyebrow">出发前和每天早上</p>
+      <h1>{checklist.title}</h1>
+      <p class="lead">{checklist.summary}</p>
+    </header>
+
+    <Checklist checklist={checklist} />
+
+    <p class="print-note small muted no-print">
+      换设备或清浏览器数据后勾选会消失。重要事项以纸质清单和订票记录为准。
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .print-note {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+</style>

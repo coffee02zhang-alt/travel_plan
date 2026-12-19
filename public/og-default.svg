@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f3f0e8"/>
+  <rect x="64" y="64" width="1072" height="502" fill="none" stroke="#12323f" stroke-width="3"/>
+  <rect x="64" y="64" width="170" height="34" fill="#b3412a"/>
+  <text x="82" y="88" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="21" fill="#f3f0e8" letter-spacing="5">冬日行程手册</text>
+  <text x="104" y="242" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="78" font-weight="700" fill="#16252e">泰山、海风，</text>
+  <text x="104" y="338" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="78" font-weight="700" fill="#b3412a">和一趟夜船</text>
+  <text x="108" y="420" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="32" fill="#526069">泰安 → 威海 → 大连 · 2027.01.23—01.29</text>
+  <line x1="108" y1="466" x2="1092" y2="466" stroke="#c9d1cf" stroke-width="2"/>
+  <text x="108" y="522" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="27" fill="#16252e">七天 · 每人 2500 元 · 不夜爬 · 每天少于两万步</text>
+  <rect x="980" y="80" width="108" height="108" fill="#12323f"/>
+  <text x="1034" y="153" text-anchor="middle" font-family="'Songti SC','Noto Serif CJK SC',serif" font-size="56" fill="#f3f0e8">冬</text>
+</svg>

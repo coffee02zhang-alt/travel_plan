@@ -1,0 +1,324 @@
+---
+import type { Checklist as ChecklistData } from '../lib/schemas';
+
+interface Props {
+  checklist: ChecklistData;
+}
+
+const { checklist } = Astro.props;
+const total = checklist.groups.reduce((count, group) => count + group.items.length, 0);
+---
+
+<div class="checklist" data-checklist>
+  <div class="checklist-bar no-print">
+    <p class="progress" data-progress>
+      共 {total} 项，勾选后会保存在这台设备上
+    </p>
+    <button class="reset" type="button" data-reset>
+      清空勾选
+    </button>
+  </div>
+  <p class="storage-note no-print" data-storage-note hidden></p>
+
+  {checklist.groups.map((group) => (
+    <section class="check-group" aria-labelledby={`group-${group.id}`}>
+      <div class="group-head">
+        <div>
+          <h2 id={`group-${group.id}`}>{group.title}</h2>
+          {group.summary && <p class="group-summary">{group.summary}</p>}
+        </div>
+        <span class="group-count numeric" data-group-progress={group.id} aria-hidden="true">
+          0 / {group.items.length}
+        </span>
+      </div>
+      <ul>
+        {group.items.map((item) => (
+          <li>
+            <label class="check-item" data-check-item>
+              <input type="checkbox" value={item.id} data-item data-group={group.id} />
+              <span class="box" aria-hidden="true" />
+              <span class="check-copy">
+                <span class="check-text">{item.text}</span>
+                {item.detail && <span class="check-detail">{item.detail}</span>}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<noscript>
+  <style>
+    .checklist .reset {
+      display: none;
+    }
+  </style>
+</noscript>
+
+<script>
+  const STORAGE_KEY = 'handbook.checklist.v1';
+  const root = document.querySelector<HTMLElement>('[data-checklist]');
+
+  if (root) {
+    const boxes = Array.from(root.querySelectorAll<HTMLInputElement>('input[data-item]'));
+    const progress = root.querySelector<HTMLElement>('[data-progress]');
+    const storageNote = root.querySelector<HTMLElement>('[data-storage-note]');
+    const reset = root.querySelector<HTMLButtonElement>('[data-reset]');
+    const total = boxes.length;
+
+    const readState = (): Set<string> => {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return new Set();
+        const parsed: unknown = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return new Set();
+        const known = new Set(boxes.map((box) => box.value));
+        return new Set(
+          parsed.filter((value): value is string => typeof value === 'string' && known.has(value))
+        );
+      } catch {
+        return new Set();
+      }
+    };
+
+    const saveState = (state: Set<string>): boolean => {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...state]));
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    const update = (state: Set<string>) => {
+      let done = 0;
+      const perGroup = new Map<string, number>();
+
+      for (const box of boxes) {
+        box.checked = state.has(box.value);
+        const item = box.closest<HTMLElement>('[data-check-item]');
+        item?.classList.toggle('done', box.checked);
+        if (box.checked) {
+          done += 1;
+          const group = box.dataset.group ?? '';
+          perGroup.set(group, (perGroup.get(group) ?? 0) + 1);
+        }
+      }
+
+      if (progress) {
+        progress.textContent = `已完成 ${done} / ${total}`;
+      }
+
+      for (const groupEl of root.querySelectorAll<HTMLElement>('[data-group-progress]')) {
+        const group = groupEl.dataset.groupProgress ?? '';
+        const count = boxes.filter((box) => box.dataset.group === group).length;
+        groupEl.textContent = `${perGroup.get(group) ?? 0} / ${count}`;
+      }
+    };
+
+    let state = readState();
+    update(state);
+
+    for (const box of boxes) {
+      box.addEventListener('change', () => {
+        if (box.checked) state.add(box.value);
+        else state.delete(box.value);
+
+        const saved = saveState(state);
+        if (!saved && storageNote) {
+          storageNote.hidden = false;
+          storageNote.textContent = '这台设备无法保存勾选，刷新或关闭页面后会丢失。';
+        }
+        update(state);
+      });
+    }
+
+    reset?.addEventListener('click', () => {
+      if (!window.confirm('清空这台设备上的全部勾选？打印出来的纸质清单不受影响。')) return;
+      state = new Set();
+      saveState(state);
+      update(state);
+    });
+  }
+</script>
+
+<style>
+  .checklist {
+    margin-top: 1.5rem;
+  }
+
+  .checklist-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 0.8rem;
+    border-block: 1px solid var(--line-strong);
+  }
+
+  .progress {
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .reset {
+    min-height: 44px;
+    padding: 0.45rem 0.85rem;
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: var(--text-sm);
+  }
+
+  .reset:hover {
+    border-color: var(--ink);
+    background: var(--surface);
+  }
+
+  .storage-note {
+    margin-top: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    background: var(--gold-soft);
+    font-size: var(--text-sm);
+  }
+
+  .check-group {
+    margin-top: 2.2rem;
+  }
+
+  .group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-weight: 600;
+  }
+
+  .group-summary {
+    margin-top: 0.2rem;
+    color: var(--ink-muted);
+    font-size: 0.92rem;
+  }
+
+  .group-count {
+    flex-shrink: 0;
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .check-item {
+    display: grid;
+    grid-template-columns: 1.4rem minmax(0, 1fr);
+    gap: 0.7rem;
+    align-items: start;
+    padding: 0.9rem 0.25rem;
+    cursor: pointer;
+  }
+
+  .check-item input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  .box {
+    display: grid;
+    width: 1.3rem;
+    height: 1.3rem;
+    margin-top: 0.2rem;
+    place-items: center;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 2px;
+    background: var(--surface);
+  }
+
+  .check-item input:focus-visible + .box {
+    outline: 3px solid var(--teal);
+    outline-offset: 3px;
+  }
+
+  .check-item input:checked + .box {
+    border-color: var(--teal);
+    background: var(--teal);
+  }
+
+  .check-item input:checked + .box::after {
+    content: '✓';
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .check-copy {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .check-text {
+    font-weight: 600;
+    line-height: 1.55;
+  }
+
+  .check-detail {
+    color: var(--ink-muted);
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  .check-item.done .check-text {
+    color: var(--ink-muted);
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+  }
+
+  .check-item.done .check-text::after {
+    content: ' · 已完成';
+    font-size: 0.78rem;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-block;
+    color: var(--success);
+  }
+
+  @media print {
+    .reset,
+    .storage-note {
+      display: none !important;
+    }
+
+    .check-group {
+      break-inside: avoid;
+    }
+
+    .check-item {
+      padding-block: 0.45rem;
+    }
+
+    .check-item.done .check-text::after {
+      content: '';
+    }
+  }
+</style>

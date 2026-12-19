@@ -1,0 +1,87 @@
+---
+import { withBase } from '../lib/paths';
+import { getTrip } from '../lib/content';
+
+const trip = getTrip();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <p class="footer-title">{trip.shortTitle}</p>
+      <p class="footer-note">个人旅行手册。价格和时刻会变，出发前请再看官方公告。</p>
+    </div>
+    <nav class="footer-nav" aria-label="页脚导航">
+      <a href={withBase('/route/')}>七天路线</a>
+      <a href={withBase('/budget/')}>预算</a>
+      <a href={withBase('/checklist/')}>行前清单</a>
+      <a href={withBase('/sources/')}>资料来源</a>
+    </nav>
+    <p class="footer-meta">资料核实于 {trip.verifiedOn}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-7);
+    border-top: 1px solid var(--line);
+    background: var(--paper);
+  }
+
+  .footer-inner {
+    display: grid;
+    gap: 1.2rem;
+    padding-block: 2rem 2.5rem;
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+  }
+
+  .footer-title {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  .footer-note {
+    margin-top: 0.35rem;
+    max-width: 32rem;
+  }
+
+  .footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+
+  .footer-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .footer-nav a:hover {
+    color: var(--accent);
+  }
+
+  .footer-meta {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 900px) {
+    .footer-inner {
+      grid-template-columns: 1.3fr 1fr auto;
+      align-items: end;
+      gap: 2rem;
+    }
+  }
+
+  @media print {
+    .site-footer {
+      display: none !important;
+    }
+  }
+</style>

@@ -1,0 +1,74 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusLabel from '../../components/StatusLabel.astro';
+import SourceList from '../../components/SourceList.astro';
+import { latestAccessed } from '../../lib/content';
+import { withBase } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('guides');
+  return guides.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: CollectionEntry<'guides'>;
+}
+
+const { entry } = Astro.props;
+const guide = entry.data;
+const { Content } = await render(entry);
+const checkedOn = latestAccessed(guide.sources);
+---
+
+<BaseLayout title={guide.title} description={guide.summary}>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href={withBase('/')}>首页</a>
+      <span aria-hidden="true">/</span>
+      <a href={withBase('/guides/')}>实用指南</a>
+      <span aria-hidden="true">/</span>
+      <span>{guide.title}</span>
+    </nav>
+
+    <header class="page-head guide-head">
+      <p class="eyebrow">实用指南</p>
+      <h1>{guide.title}</h1>
+      <p class="lead">{guide.summary}</p>
+      <div class="guide-status">
+        <StatusLabel status={guide.status} date={checkedOn} />
+      </div>
+    </header>
+
+    <div class="guide-content">
+      <div class="prose">
+        <Content />
+      </div>
+      <SourceList ids={guide.sources} />
+      <a class="text-link back-link" href={withBase('/guides/')}>
+        回实用指南
+      </a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .guide-head h1 {
+    max-width: 16em;
+    font-size: clamp(2rem, 1.5rem + 2vw, 3.2rem);
+  }
+
+  .guide-status {
+    margin-top: 1rem;
+  }
+
+  .guide-content {
+    max-width: 50rem;
+  }
+
+  .back-link {
+    margin-top: 2rem;
+    font-size: var(--text-sm);
+  }
+</style>

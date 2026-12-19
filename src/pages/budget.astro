@@ -1,0 +1,574 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StatusLabel from '../components/StatusLabel.astro';
+import SourceList from '../components/SourceList.astro';
+import { getBudget, getTrip } from '../lib/content';
+import { summarizeBudget, formatYuan } from '../lib/budget';
+import { formatShortDate } from '../lib/dates';
+import { withBase } from '../lib/paths';
+
+const budget = getBudget();
+const trip = getTrip();
+const hotelItems = budget.items.filter((item) => item.kind === 'cost' && item.category === '住宿');
+const roomPerNight = hotelItems.length
+  ? Math.round(
+      (hotelItems.reduce((total, item) => total + item.amount, 0) / hotelItems.length) *
+        trip.travellers
+    )
+  : 0;
+const foodPerDay =
+  budget.items.find((item) => item.kind === 'cost' && item.category === '餐饮')?.amount ?? 0;
+const summary = summarizeBudget(budget);
+const days = (await getCollection('days')).sort((a, b) => a.data.day - b.data.day);
+const dayByNumber = new Map(days.map((day) => [day.data.day, day.data]));
+
+const costs = budget.items
+  .filter((item) => item.kind === 'cost')
+  .sort((a, b) => (a.day ?? 99) - (b.day ?? 99));
+const costDays = [1, 2, 3, 4, 5, 6, 7];
+const sourceIds = [...new Set(budget.items.flatMap((item) => item.sources))];
+const pct = (amount: number) => Math.round((amount / summary.plannedCosts) * 100);
+const remainingPct = Math.max(0, Math.min(100, (summary.buffer / summary.cap) * 100));
+---
+
+<BaseLayout
+  title="预算账本"
+  description={`人均预算 ${summary.cap} 元，计划支出 ${summary.plannedCosts} 元，每一笔怎么算。`}
+>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href={withBase('/')}>首页</a>
+      <span aria-hidden="true">/</span>
+      <span>预算</span>
+    </nav>
+
+    <header class="page-head">
+      <p class="eyebrow">从泰安开始，到离开大连</p>
+      <h1>每人 {formatYuan(summary.cap)}，钱花在哪</h1>
+      <p class="lead">
+        两人合住分摊房费，夜船选四等舱。不含去泰安和从大连回家的路费，也不含购物。所有数字都是计划上限，按实际购票和房价调整。
+      </p>
+    </header>
+
+    {summary.overBy > 0 && (
+      <div class="warning" role="alert">
+        <strong>超出预算 {formatYuan(summary.overBy)}</strong>
+        <p>先去掉可选加项，或者降低住宿、餐饮标准，再决定要不要加项目。</p>
+      </div>
+    )}
+
+    <section class="budget-top" aria-label="预算总览">
+      <div class="big-number">
+        <span>预算上限</span>
+        <strong class="numeric">{formatYuan(summary.cap)}</strong>
+      </div>
+      <div class="big-number">
+        <span>计划支出</span>
+        <strong class="numeric">{formatYuan(summary.plannedCosts)}</strong>
+        <small>占上限 {Math.round((summary.plannedCosts / summary.cap) * 100)}%</small>
+      </div>
+      <div class="big-number">
+        <span>计划外还能用</span>
+        <strong class="numeric">{formatYuan(Math.max(0, summary.remaining))}</strong>
+        <small>其中机动金 {formatYuan(summary.buffer)}</small>
+      </div>
+    </section>
+
+    <div class="budget-bar" aria-hidden="true">
+      <span
+        class="bar-spent"
+        style={`width: ${Math.min(100, (summary.plannedCosts / summary.cap) * 100)}%`}
+      ></span>
+      <span class="bar-buffer" style={`width: ${remainingPct}%`}></span>
+    </div>
+    <p class="bar-legend small muted">
+      朱砂色是已安排的支出，金色是机动金。
+      {summary.unallocated > 0
+        ? `还有 ${formatYuan(summary.unallocated)} 没有分配。`
+        : '机动金已把剩余额度用完，没有未分配余额。'}
+    </p>
+
+    <div class="page-grid page-grid--sidebar budget-layout">
+      <div>
+        <section aria-labelledby="category-title">
+          <div class="block-head">
+            <p class="eyebrow">大类</p>
+            <h2 id="category-title">钱主要花在交通、住宿和门票</h2>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">类别</th>
+                <th scope="col">人均金额</th>
+                <th scope="col">占计划支出</th>
+              </tr>
+            </thead>
+            <tbody>
+              {summary.byCategory.map((item) => (
+                <tr>
+                  <th scope="row">{item.category}</th>
+                  <td class="numeric">{formatYuan(item.amount)}</td>
+                  <td class="numeric">{pct(item.amount)}%</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">计划支出合计</th>
+                <td class="numeric">{formatYuan(summary.plannedCosts)}</td>
+                <td class="numeric">100%</td>
+              </tr>
+            </tfoot>
+          </table>
+        </section>
+
+        <section class="budget-section" aria-labelledby="daily-title">
+          <div class="block-head">
+            <p class="eyebrow">按天摊开</p>
+            <h2 id="daily-title">每天花多少</h2>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">日期</th>
+                <th scope="col">当天</th>
+                <th scope="col">固定支出</th>
+              </tr>
+            </thead>
+            <tbody>
+              {summary.byDay.map((item) => {
+                const day = dayByNumber.get(item.day);
+                return (
+                  <tr>
+                    <th scope="row">
+                      <a href={withBase(`/route/day-${item.day}/`)}>
+                        第 {item.day} 天 · {day ? formatShortDate(day.date) : ''}
+                      </a>
+                    </th>
+                    <td>{day?.title ?? ''}</td>
+                    <td class="numeric">{formatYuan(item.amount)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">七天合计</th>
+                <td>不含机动金</td>
+                <td class="numeric">{formatYuan(summary.plannedCosts)}</td>
+              </tr>
+            </tfoot>
+          </table>
+          <p class="small muted table-note">
+            住宿计入入住当天；50 元荣成往返城际和第 4 天的 10 元专线都计在第 4 天。
+          </p>
+        </section>
+
+        <section class="budget-section" aria-labelledby="lines-title">
+          <div class="block-head">
+            <p class="eyebrow">每一笔</p>
+            <h2 id="lines-title">按天列出的计划支出</h2>
+          </div>
+          {costDays.map((dayNumber) => {
+            const items = costs.filter((item) => item.day === dayNumber);
+            if (items.length === 0) return null;
+            const day = dayByNumber.get(dayNumber);
+            const total = summary.byDay.find((item) => item.day === dayNumber)?.amount ?? 0;
+            return (
+              <section class="cost-day" aria-labelledby={`cost-day-${dayNumber}`}>
+                <div class="cost-day-head">
+                  <h3 id={`cost-day-${dayNumber}`}>
+                    第 {dayNumber} 天 <span>{day ? formatShortDate(day.date) : ''}</span>
+                  </h3>
+                  <strong class="numeric">{formatYuan(total)}</strong>
+                </div>
+                <ul>
+                  {items.map((item) => (
+                    <li>
+                      <div class="line-top">
+                        <span>{item.label}</span>
+                        <strong class="numeric">{formatYuan(item.amount)}</strong>
+                      </div>
+                      <p class="line-meta">{item.category}</p>
+                      {item.note && <p class="line-note">{item.note}</p>}
+                      {item.status !== 'confirmed' && <StatusLabel status={item.status} />}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+        </section>
+
+        <section class="budget-section" aria-labelledby="optional-title">
+          <div class="block-head">
+            <p class="eyebrow">不算在上面的</p>
+            <h2 id="optional-title">机动金和可选加项</h2>
+          </div>
+          {summary.reserveItems.map((item) => (
+            <div class="reserve-box">
+              <div class="line-top">
+                <span>{item.label}</span>
+                <strong class="numeric">{formatYuan(item.amount)}</strong>
+              </div>
+              <p class="line-note">{item.note}</p>
+            </div>
+          ))}
+          <div class="optional-box">
+            <p class="small">
+              可选加项不计入计划支出。全部加上以后是{' '}
+              <strong class="numeric">{formatYuan(summary.totalWithOptional)}</strong>，
+              {summary.totalWithOptional <= summary.cap
+                ? `距离上限还有 ${formatYuan(summary.cap - summary.totalWithOptional)}。`
+                : `会超出上限 ${formatYuan(summary.totalWithOptional - summary.cap)}。`}
+            </p>
+            {summary.optionalItems.length === 0 ? (
+              <p class="small muted">目前没有可选加项。</p>
+            ) : (
+              <ul class="optional-list">
+                {summary.optionalItems.map((item) => (
+                  <li>
+                    <div class="line-top">
+                      <span>{item.label}</span>
+                      <strong class="numeric">+{formatYuan(item.amount)}</strong>
+                    </div>
+                    <p class="line-note">{item.note}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+
+        <SourceList ids={sourceIds} heading="预算依据" />
+      </div>
+
+      <aside class="budget-aside">
+        <div class="aside-box">
+          <p class="eyebrow">最容易超的地方</p>
+          <p>
+            房价超过 {roomPerNight} 元/间/晚、餐饮超过 {foodPerDay}{' '}
+            元/人/天，或者船停航多住一晚，都会突破上限。机动金只有 {formatYuan(summary.buffer)}。
+          </p>
+        </div>
+        <div class="aside-box">
+          <p class="eyebrow">怎么改预算</p>
+          <p>
+            在 <code>content/budget.yaml</code>{' '}
+            改一项金额，页面合计和进度条会自动重算。改完运行内容检查。
+          </p>
+        </div>
+        <div class="aside-box">
+          <p class="eyebrow">没算进来的</p>
+          <p>去泰安和从大连回家的路费、购物、第二个海洋馆、额外一晚住宿、保险。这些都要另留钱。</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .warning {
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--danger);
+    border-left: 4px solid var(--danger);
+    background: var(--danger-soft);
+  }
+
+  .warning p {
+    margin-top: 0.25rem;
+    font-size: 0.92rem;
+  }
+
+  .budget-top {
+    display: grid;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+
+  .big-number {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.1rem;
+    background: var(--surface);
+  }
+
+  .big-number span {
+    color: var(--ink-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+  }
+
+  .big-number strong {
+    margin-top: 0.2rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 1.3rem + 1.3vw, 2.4rem);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .big-number small {
+    color: var(--ink-muted);
+    font-size: 0.75rem;
+  }
+
+  .budget-bar {
+    display: flex;
+    height: 10px;
+    margin-top: 1rem;
+    background: var(--line);
+  }
+
+  .bar-spent {
+    background: var(--accent);
+  }
+
+  .bar-buffer {
+    background: var(--gold);
+  }
+
+  .bar-legend {
+    margin-top: 0.4rem;
+  }
+
+  .budget-layout {
+    margin-top: 2rem;
+  }
+
+  .block-head {
+    margin-bottom: 0.9rem;
+  }
+
+  .block-head h2 {
+    margin-top: 0.2rem;
+    font-size: clamp(1.4rem, 1.2rem + 0.7vw, 1.85rem);
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 0.6rem 0.5rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .data-table thead th {
+    border-bottom: 1px solid var(--line-strong);
+    color: var(--ink-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .data-table th:first-child,
+  .data-table td:first-child {
+    padding-left: 0;
+  }
+
+  .data-table th:last-child,
+  .data-table td:last-child {
+    padding-right: 0;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .data-table tbody th {
+    font-weight: 600;
+  }
+
+  .data-table tfoot th,
+  .data-table tfoot td {
+    border-bottom: 0;
+    border-top: 2px solid var(--ink);
+    font-weight: 650;
+  }
+
+  .data-table a {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .data-table a:hover {
+    color: var(--accent);
+  }
+
+  .budget-section {
+    margin-top: 2.8rem;
+  }
+
+  .table-note {
+    margin-top: 0.5rem;
+  }
+
+  .cost-day {
+    border-top: 1px solid var(--line-strong);
+    padding-top: 0.7rem;
+    margin-top: 1.2rem;
+  }
+
+  .cost-day-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+  }
+
+  .cost-day-head h3 span {
+    margin-left: 0.35rem;
+    color: var(--ink-muted);
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 400;
+  }
+
+  .cost-day ul {
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cost-day li,
+  .optional-list li {
+    padding-block: 0.6rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .line-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+
+  .line-meta {
+    margin-top: 0.15rem;
+    color: var(--ink-muted);
+    font-size: 0.75rem;
+  }
+
+  .line-note {
+    margin-top: 0.25rem;
+    color: var(--ink-muted);
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+
+  .cost-day .status {
+    margin-top: 0.35rem;
+  }
+
+  .reserve-box {
+    padding: 0.8rem 0.9rem;
+    border: 1px solid var(--line);
+    background: var(--gold-soft);
+  }
+
+  .optional-box {
+    margin-top: 0.8rem;
+    padding: 0.9rem;
+    border: 1px dashed var(--line-strong);
+  }
+
+  .optional-list {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .budget-aside {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .aside-box {
+    padding: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 0.88rem;
+    line-height: 1.7;
+  }
+
+  .aside-box .eyebrow {
+    margin-bottom: 0.35rem;
+  }
+
+  .aside-box code {
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 760px) {
+    .budget-top {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 639px) {
+    .data-table thead {
+      display: none;
+    }
+
+    .data-table,
+    .data-table tbody,
+    .data-table tfoot,
+    .data-table tr,
+    .data-table th,
+    .data-table td {
+      display: block;
+      width: 100%;
+    }
+
+    .data-table tr {
+      padding-block: 0.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 0.12rem 0;
+      border: 0;
+      text-align: left !important;
+      white-space: normal;
+    }
+
+    .data-table tbody th,
+    .data-table tfoot th {
+      font-weight: 650;
+    }
+
+    .data-table tbody td.numeric,
+    .data-table tfoot td.numeric {
+      font-weight: 600;
+    }
+
+    .data-table tfoot tr {
+      border-top: 2px solid var(--ink);
+      border-bottom: 0;
+    }
+  }
+
+  @media print {
+    .budget-aside {
+      display: none;
+    }
+
+    .cost-day,
+    .reserve-box,
+    .optional-box {
+      break-inside: avoid;
+    }
+  }
+</style>

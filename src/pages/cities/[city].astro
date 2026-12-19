@@ -1,0 +1,316 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusLabel from '../../components/StatusLabel.astro';
+import SourceList from '../../components/SourceList.astro';
+import { latestAccessed } from '../../lib/content';
+import { formatShortDate } from '../../lib/dates';
+import { withBase } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const cities = await getCollection('cities');
+  return cities.map((entry) => ({ params: { city: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: CollectionEntry<'cities'>;
+}
+
+const { entry } = Astro.props;
+const city = entry.data;
+const { Content } = await render(entry);
+const slug = entry.id;
+
+const allAttractions = await getCollection('attractions');
+const attractions = allAttractions
+  .filter((item) => item.data.city === slug)
+  .sort((a, b) => a.data.order - b.data.order);
+const included = attractions.filter((item) => item.data.decision === 'included');
+
+const days = (await getCollection('days'))
+  .filter((item) => item.data.city === slug)
+  .sort((a, b) => a.data.day - b.data.day);
+
+const food = (await getCollection('food'))
+  .filter((item) => item.data.city === slug)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const checkedOn = latestAccessed(city.sources);
+const allSources = [
+  ...city.sources,
+  ...included.flatMap((item) => item.data.sources),
+  ...days.flatMap((item) => item.data.sources),
+];
+---
+
+<BaseLayout title={city.name} description={city.summary}>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href={withBase('/')}>首页</a>
+      <span aria-hidden="true">/</span>
+      <a href={withBase('/cities/')}>城市</a>
+      <span aria-hidden="true">/</span>
+      <span>{city.name}</span>
+    </nav>
+
+    <header class="page-head city-head">
+      <p class="eyebrow">{city.tagline}</p>
+      <h1>{city.name}</h1>
+      <p class="lead">{city.summary}</p>
+      <div class="city-status">
+        <StatusLabel status={city.status} date={checkedOn} />
+      </div>
+    </header>
+
+    <div class="city-facts">
+      <div>
+        <p class="fact-label">这次怎么安排</p>
+        <p>{city.decision}</p>
+      </div>
+      <div>
+        <p class="fact-label">冬天要注意</p>
+        <p>{city.winter}</p>
+      </div>
+      <div>
+        <p class="fact-label">住在哪</p>
+        <p>{city.stay}</p>
+      </div>
+    </div>
+
+    <div class="page-grid page-grid--sidebar city-layout">
+      <div class="city-main">
+        <div class="prose city-prose">
+          <Content />
+        </div>
+
+        {days.length > 0 && (
+          <section class="city-section" aria-labelledby="days-title">
+            <div class="block-head">
+              <p class="eyebrow">在这座城市的几天</p>
+              <h2 id="days-title">对应行程</h2>
+            </div>
+            <ul class="link-list">
+              {days.map((day) => (
+                <li>
+                  <a href={withBase(`/route/day-${day.data.day}/`)}>
+                    <span class="numeric">
+                      D{day.data.day} · {formatShortDate(day.data.date)}
+                    </span>
+                    <strong>{day.data.title}</strong>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <SourceList ids={allSources} />
+      </div>
+
+      <aside class="city-aside">
+        <section aria-labelledby="attractions-title">
+          <p class="eyebrow">景点怎么取舍</p>
+          <h2 id="attractions-title">景点</h2>
+          <ul class="side-list">
+            {attractions.map((item) => (
+              <li>
+                <a href={withBase(`/attractions/${item.id}/`)}>{item.data.name}</a>
+                <span class={`side-decision side-decision--${item.data.decision}`}>
+                  {item.data.decision === 'included'
+                    ? '这次去'
+                    : item.data.decision === 'optional'
+                      ? '可选'
+                      : '这次不去'}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <a class="text-link side-link" href={withBase('/attractions/')}>
+            全部景点
+          </a>
+        </section>
+
+        {food.length > 0 && (
+          <section>
+            <p class="eyebrow">吃点本地味</p>
+            <h2>美食</h2>
+            <ul class="side-list side-list--food">
+              {food.map((item) => (
+                <li>
+                  <span>{item.data.name}</span>
+                </li>
+              ))}
+            </ul>
+            <a class="text-link side-link" href={withBase('/food/')}>
+              美食与预算
+            </a>
+          </section>
+        )}
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .city-head h1 {
+    font-size: clamp(2.6rem, 2rem + 3vw, 4.2rem);
+  }
+
+  .city-status {
+    margin-top: 1.1rem;
+  }
+
+  .city-facts {
+    display: grid;
+    gap: 1px;
+    margin-bottom: 2.5rem;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+
+  .city-facts > div {
+    padding: 1rem 1.1rem;
+    background: var(--surface);
+  }
+
+  .fact-label {
+    color: var(--ink-muted);
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+  }
+
+  .city-facts p:last-child {
+    margin-top: 0.35rem;
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .city-main {
+    min-width: 0;
+  }
+
+  .city-prose {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .city-section {
+    margin-top: 2.6rem;
+  }
+
+  .block-head {
+    margin-bottom: 0.9rem;
+  }
+
+  .block-head h2,
+  .city-aside h2 {
+    margin-top: 0.2rem;
+    font-size: 1.5rem;
+  }
+
+  .link-list,
+  .side-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .link-list {
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .link-list li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .link-list a {
+    display: grid;
+    gap: 0.15rem;
+    padding-block: 0.75rem;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .link-list a:hover strong {
+    color: var(--accent);
+  }
+
+  .link-list span {
+    color: var(--ink-muted);
+    font-size: 0.78rem;
+  }
+
+  .link-list strong {
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .city-aside {
+    display: grid;
+    gap: 2rem;
+    align-content: start;
+  }
+
+  .side-list {
+    margin-top: 0.6rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .side-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding-block: 0.55rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.93rem;
+  }
+
+  .side-list a {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .side-list a:hover {
+    color: var(--accent);
+  }
+
+  .side-decision {
+    flex-shrink: 0;
+    color: var(--ink-muted);
+    font-size: 0.72rem;
+  }
+
+  .side-decision--included {
+    color: var(--teal);
+  }
+
+  .side-decision--skipped {
+    text-decoration: line-through;
+  }
+
+  .side-list--food li {
+    font-size: 0.9rem;
+  }
+
+  .side-link {
+    margin-top: 0.55rem;
+    font-size: var(--text-sm);
+  }
+
+  @media (min-width: 760px) {
+    .city-facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media print {
+    .city-aside {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,85 @@
+title: 行前清单
+summary: 勾选只保存在这台设备的浏览器里，不会上传。出发前打印一份，纸质的最可靠。
+groups:
+  - id: book
+    title: 出发前两到四周
+    summary: 先订能取消的，再等票价和天气明朗。
+    items:
+      - id: book-stay-taian
+        text: 订泰安两晚住宿
+        detail: 山脚一带，双人间不超过 240 元/晚；把免费取消截止时间写进日历。
+      - id: book-stay-weihai
+        text: 订威海两晚住宿
+        detail: 威海站或韩乐坊附近，同一家连住，能寄存行李。
+      - id: book-stay-dalian
+        text: 订大连一晚住宿
+        detail: 中山广场或青泥洼桥，确认凌晨到店能不能先寄存。
+      - id: book-train
+        text: 买泰安到威海的高铁票
+        detail: 优先到威海站；记下是否需要在威海站换乘去荣成。
+      - id: book-ferry
+        text: 买威海到大连的夜船票
+        detail: 四等或五等，确认到达港是“大连港”，不是大连湾。
+      - id: book-liugongdao
+        text: 买刘公岛门票
+        detail: 只买第 5 天上午的时段，确认天气允许再买。
+      - id: book-aquarium
+        text: 查海洋馆官方票价，决定圣亚还是老虎滩
+        detail: 只选一个，不买第二个馆的加项。
+      - id: check-return
+        text: 核对大连返程票
+        detail: 看清是大连站、大连北站还是机场，留够从中山广场出发的时间。
+  - id: check
+    title: 出发前两三天
+    items:
+      - id: check-taishan
+        text: 查泰山开放、索道和天气
+        detail: 关注“泰山景区”公众号，必要时打 0538-96008888。
+      - id: check-ticket-taishan
+        text: 核对泰山预约和 2027 年票价
+        detail: 选对进山入口和时段，预约凭证截图保存。
+      - id: check-swan
+        text: 打 7571234 确认赏天鹅专线
+        detail: 问清 9:10 从荣成站发车、15:40 从烟墩角返回是否正常。
+      - id: check-ferry
+        text: 查威海到大连船班和天气
+        detail: 关注港口和船公司公告，确认没有大风停航预警。
+      - id: check-liugongdao
+        text: 查刘公岛通航和首班时间
+        detail: 公众号公告为准，冬天首班约 8:30–8:40。
+      - id: check-stay
+        text: 复核酒店取暖、寄存和取消时间
+        detail: 看差评里有没有“房间冷”，确认退房后能寄存到晚上。
+      - id: print
+        text: 打印路线、预算和这份清单
+        detail: 至少打印第 2 天、第 5 天和清单，手机没电也不慌。
+  - id: pack
+    title: 装进包里
+    items:
+      - id: pack-id
+        text: 身份证和预约、船票凭证
+        detail: 泰山、刘公岛、火车和船都要用，放同一个随身袋。
+      - id: pack-ice
+        text: 冰爪和登山杖
+        detail: 提前在家试穿，确认能固定在鞋上。
+      - id: pack-shoes
+        text: 防滑、防水的鞋
+        detail: 不要穿新鞋上山，鞋底要能抓地。
+      - id: pack-layers
+        text: 排汗内衣、抓绒、防风外层
+        detail: 不穿纯棉内衣爬山；中层方便随时脱。
+      - id: pack-extremities
+        text: 帽子、手套、围巾或护脸
+        detail: 山顶和海边最缺的就是这些。
+      - id: pack-power
+        text: 充电宝和充电线
+        detail: 低温掉电快，放外套内袋。
+      - id: pack-food
+        text: 保温杯、午饭和零食
+        detail: 第 2 天山上吃，第 4 天车上吃。
+      - id: pack-medicine
+        text: 常用药和晕船药
+        detail: 按个人需要准备，创可贴和暖宝宝也带上。
+      - id: pack-daily
+        text: 出门前看公告、带身份证
+        detail: 第 2 天看泰山，第 4 天看专线，第 5 天先看两个码头的通航。

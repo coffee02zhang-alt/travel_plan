@@ -1,0 +1,71 @@
+---
+interface Props {
+  title: string;
+  body: string;
+  severity?: 'warning' | 'note';
+  href?: string;
+  linkLabel?: string;
+}
+
+const { title, body, severity = 'warning', href, linkLabel = '看备选' } = Astro.props;
+---
+
+<aside class={`risk risk--${severity}`}>
+  <p class="risk-label">{severity === 'warning' ? '要留意' : '提醒'}</p>
+  <h3>{title}</h3>
+  <p class="risk-body">{body}</p>
+  {href && (
+    <a class="text-link risk-link" href={href}>
+      {linkLabel}
+    </a>
+  )}
+</aside>
+
+<style>
+  .risk {
+    height: 100%;
+    padding: 1.25rem 1.25rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--line-strong);
+    border-radius: var(--radius);
+  }
+
+  .risk--warning {
+    border-left-color: var(--danger);
+  }
+
+  .risk--note {
+    border-left-color: var(--gold);
+  }
+
+  .risk-label {
+    color: var(--danger);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .risk--note .risk-label {
+    color: var(--ink-muted);
+  }
+
+  h3 {
+    margin-top: 0.35rem;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+  }
+
+  .risk-body {
+    margin-top: 0.5rem;
+    color: var(--ink-muted);
+    font-size: 0.97rem;
+    line-height: 1.7;
+  }
+
+  .risk-link {
+    margin-top: 0.85rem;
+    font-size: var(--text-sm);
+  }
+</style>

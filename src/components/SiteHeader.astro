@@ -1,0 +1,252 @@
+---
+import { withBase } from '../lib/paths';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+const navItems = [
+  { href: '/route/', label: '路线' },
+  { href: '/cities/', label: '城市' },
+  { href: '/attractions/', label: '景点' },
+  { href: '/food/', label: '美食' },
+  { href: '/guides/', label: '实用' },
+  { href: '/budget/', label: '预算' },
+  { href: '/checklist/', label: '清单' },
+];
+
+const normalized = currentPath.endsWith('/') ? currentPath : `${currentPath}/`;
+
+function isActive(href: string): boolean {
+  const target = withBase(href);
+  if (
+    href === '/route/' ||
+    href === '/cities/' ||
+    href === '/attractions/' ||
+    href === '/food/' ||
+    href === '/guides/'
+  ) {
+    return normalized.startsWith(target);
+  }
+  return normalized === target;
+}
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href={withBase('/')}>
+      <span class="brand-stamp" aria-hidden="true">
+        冬
+      </span>
+      <span class="brand-text">
+        <span class="brand-title">冬日行程手册</span>
+        <span class="brand-sub">泰安 · 威海 · 大连</span>
+      </span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="主要导航">
+      {navItems.map((item) => (
+        <a
+          href={withBase(item.href)}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+          class:list={['nav-link', { active: isActive(item.href) }]}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <details class="mobile-menu">
+      <summary>目录</summary>
+      <nav aria-label="移动端导航">
+        {navItems.map((item) => (
+          <a
+            href={withBase(item.href)}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            class:list={['mobile-link', { active: isActive(item.href) }]}
+          >
+            {item.label}
+          </a>
+        ))}
+        <a class="mobile-link mobile-link--plain" href={withBase('/sources/')}>
+          来源
+        </a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    z-index: 50;
+    top: 0;
+    background: rgba(243, 240, 232, 0.96);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 64px;
+    gap: var(--space-4);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--ink);
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .brand:hover {
+    color: var(--ink);
+  }
+
+  .brand-stamp {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    background: var(--accent);
+    color: var(--paper);
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1;
+    border-radius: 2px;
+  }
+
+  .brand-text {
+    display: grid;
+    line-height: 1.25;
+  }
+
+  .brand-title {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .brand-sub {
+    color: var(--ink-muted);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+  }
+
+  .desktop-nav {
+    display: none;
+    align-items: center;
+    gap: 0.15rem;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.3rem 0.7rem;
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+    font-weight: 550;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+  }
+
+  .nav-link:hover {
+    color: var(--ink);
+  }
+
+  .nav-link.active {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+  }
+
+  .mobile-menu {
+    position: relative;
+  }
+
+  .mobile-menu summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    list-style: none;
+  }
+
+  .mobile-menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mobile-menu summary::after {
+    content: '+';
+    margin-left: 0.5rem;
+    font-weight: 400;
+  }
+
+  .mobile-menu[open] summary::after {
+    content: '−';
+  }
+
+  .mobile-menu nav {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    display: grid;
+    min-width: 11rem;
+    padding: 0.4rem;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 12px 28px rgb(22 37 46 / 12%);
+  }
+
+  .mobile-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.4rem 0.75rem;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 550;
+  }
+
+  .mobile-link:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .mobile-link.active {
+    background: var(--accent-soft);
+  }
+
+  .mobile-link--plain {
+    border-top: 1px solid var(--line);
+    margin-top: 0.25rem;
+  }
+
+  @media (min-width: 960px) {
+    .desktop-nav {
+      display: flex;
+    }
+
+    .mobile-menu {
+      display: none;
+    }
+  }
+
+  @media print {
+    .site-header {
+      display: none !important;
+    }
+  }
+</style>

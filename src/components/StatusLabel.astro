@@ -1,0 +1,59 @@
+---
+import { statusMeta } from '../lib/status';
+import type { LabelStatus } from '../lib/schemas';
+
+interface Props {
+  status: LabelStatus;
+  date?: string;
+}
+
+const { status, date } = Astro.props;
+const meta = statusMeta[status];
+---
+
+<span class={`status status--${meta.tone}`} data-status={status}>
+  <span class="status-mark" aria-hidden="true">
+    {status === 'confirmed' ? '✓' : '!'}
+  </span>
+  <span>
+    {meta.label}
+    {date ? ` · ${date}` : ''}
+  </span>
+</span>
+
+<style>
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    width: fit-content;
+    padding: 0.15rem 0.45rem;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .status-mark {
+    font-size: 0.75em;
+    line-height: 1;
+  }
+
+  .status--confirmed {
+    color: var(--teal);
+    background: var(--teal-soft);
+  }
+
+  .status--reference {
+    color: var(--ink);
+    background: var(--gold-soft);
+    border-color: var(--gold);
+  }
+
+  .status--unconfirmed {
+    color: var(--danger);
+    background: var(--danger-soft);
+  }
+</style>

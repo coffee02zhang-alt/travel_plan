@@ -1,0 +1,85 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/paths';
+
+const guides = (await getCollection('guides')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="实用指南"
+  description="城际交通、两个码头、住宿区域和冬季穿衣，写成能直接照着用的说明。"
+>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href={withBase('/')}>首页</a>
+      <span aria-hidden="true">/</span>
+      <span>实用指南</span>
+    </nav>
+
+    <header class="page-head">
+      <p class="eyebrow">出发前先弄懂</p>
+      <h1>车、船、住处和身上的衣服</h1>
+      <p class="lead">三篇长一点的说明。最容易出错的地方单独拎出来，不埋在段落里。</p>
+    </header>
+
+    <div class="guide-list">
+      {guides.map((guide, index) => (
+        <article class="guide-row">
+          <p class="guide-index numeric" aria-hidden="true">
+            {String(index + 1).padStart(2, '0')}
+          </p>
+          <div>
+            <h2>
+              <a href={withBase(`/guides/${guide.id}/`)}>{guide.data.title}</a>
+            </h2>
+            <p>{guide.data.summary}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .guide-list {
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .guide-row {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .guide-index {
+    color: var(--ink-muted);
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
+
+  h2 {
+    font-size: clamp(1.55rem, 1.25rem + 1.2vw, 2.1rem);
+  }
+
+  h2 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  h2 a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+
+  .guide-row p:last-child {
+    margin-top: 0.45rem;
+    max-width: 44rem;
+    color: var(--ink-muted);
+    line-height: 1.75;
+  }
+</style>
