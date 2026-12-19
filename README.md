@@ -43,6 +43,7 @@ npx playwright install chromium
 - [网站架构](docs/architecture.md)
 - [设计规范](docs/design-system.md)
 - [内容修改指南](docs/content-guide.md)
+- [部署与发布](docs/deployment.md)
 
 ## 部署配置
 
