@@ -11,7 +11,7 @@ currency: 元
 verifiedOn: "2026-12-19"
 indexable: false
 description: 泰安、威海、大连七天冬季行程：不夜爬，每天少于两万步，人均预算 2500 元。
-intro: 从泰山坐索道上下，到威海看冬天的天鹅，再坐一夜船去大连。不赶景点，把天气和船班放在第一位。
+intro: 从泰山坐索道上下，去威海看天鹅，再坐一夜船到大连。
 route:
   - taian
   - weihai

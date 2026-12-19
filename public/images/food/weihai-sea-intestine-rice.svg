@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="t d">
+  <title id="t">海肠捞饭插画</title><desc id="d">深色碗里盛着米饭，上面铺着油亮的海肠和葱花。</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e6efe7"/><stop offset="1" stop-color="#ead9c8"/></linearGradient><linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#366472"/><stop offset="1" stop-color="#1c3f4d"/></linearGradient></defs>
+  <rect width="800" height="600" fill="url(#bg)"/><circle cx="660" cy="120" r="120" fill="#fff" opacity=".35"/>
+  <ellipse cx="400" cy="520" rx="245" ry="35" fill="#314b51" opacity=".18"/><path d="M200 300c8 140 72 220 200 220s192-80 200-220Z" fill="url(#bowl)"/><ellipse cx="400" cy="300" rx="200" ry="88" fill="#f6f1df"/><path d="M240 300c22-70 100-100 170-96 72 4 136 42 154 96-42 50-112 66-180 64-60-2-112-22-144-64Z" fill="#fbf6e8"/>
+  <g fill="none" stroke="#9a5a3f" stroke-width="18" stroke-linecap="round"><path d="M282 286c44-42 96-52 142-22"/><path d="M330 328c48-24 104-24 152 4"/><path d="M300 244c38-16 74-16 108 2"/><path d="M430 264c32 2 60 16 78 36"/></g>
+  <g fill="none" stroke="#e6b18a" stroke-width="4" stroke-linecap="round" opacity=".8"><path d="M286 280c42-38 92-46 136-18"/><path d="M334 322c46-20 100-20 144 4"/><path d="M432 260c28 2 54 14 70 32"/></g>
+  <g fill="#6ea767"><circle cx="300" cy="300" r="7"/><circle cx="348" cy="252" r="6"/><circle cx="462" cy="312" r="7"/><circle cx="394" cy="338" r="5"/><circle cx="520" cy="290" r="6"/></g>
+</svg>

@@ -9,6 +9,12 @@ walking: 3,000–5,000 步
 cost: 门票和开放时间以官方购票页为准
 winter: 在市区，受风雪影响比山顶小；雪后台阶仍可能湿滑。
 booking: 是否需要单独购票、能否使用泰山门票，出发前在官方购票页核对。
+image:
+  src: /images/attractions/daimiao.jpg
+  alt: 岱庙天贶殿正面和殿前广场
+  credit: 摄影：Zhangzhugang
+  license: CC BY-SA 4.0
+  sourceUrl: https://commons.wikimedia.org/wiki/File:Tai%27an_Dai_Miao_2015.08.13_10-17-53.jpg
 status: unconfirmed
 sources: []
 ---

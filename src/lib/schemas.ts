@@ -93,6 +93,14 @@ export const checklistSchema = z.object({
     .min(1),
 });
 
+const imageSchema = z.object({
+  src: z.string().startsWith('/images/'),
+  alt: z.string().min(1),
+  credit: z.string().min(1),
+  license: z.string().min(1),
+  sourceUrl: z.url().optional(),
+});
+
 const baseContent = {
   status: statusSchema,
   sources: z.array(z.string()).default([]),
@@ -125,6 +133,7 @@ export const daySchema = z.object({
     .min(1),
   planB: z.array(z.object({ when: z.string().min(1), action: z.string().min(1) })).min(1),
   prepare: z.array(z.string().min(1)).min(1),
+  recommendation: z.string().min(1),
   sources: z.array(z.string()).min(1),
 });
 
@@ -138,6 +147,7 @@ export const attractionSchema = z.object({
   cost: z.string().min(1),
   winter: z.string().min(1),
   booking: z.string().min(1),
+  image: imageSchema,
   ...baseContent,
 });
 
@@ -159,6 +169,7 @@ export const foodSchema = z.object({
   budgetFit: z.enum(['fits', 'careful', 'splurge']),
   summary: z.string().min(1),
   note: z.string().min(1),
+  image: imageSchema,
   ...baseContent,
 });
 

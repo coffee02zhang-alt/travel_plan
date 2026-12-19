@@ -20,7 +20,7 @@ test('budget and checklist print their content without controls', async ({ page 
   await page.goto('/budget/');
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.budget-aside')).toBeHidden();
-  await expect(page.getByRole('heading', { name: /每人 ¥2,500/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '费用', level: 1 })).toBeVisible();
   await expect(page.getByText('计划支出').first()).toBeVisible();
 
   await page.goto('/checklist/');

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="t d">
+  <title id="t">海菜包子插画</title><desc id="d">竹蒸笼里放着几只带绿色海菜馅的包子，冒着热气。</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e4eee2"/><stop offset="1" stop-color="#f0decf"/></linearGradient><radialGradient id="steamer" cx=".5" cy=".4" r=".65"><stop stop-color="#dcb47f"/><stop offset="1" stop-color="#b17f4b"/></radialGradient></defs>
+  <rect width="800" height="600" fill="url(#bg)"/><circle cx="650" cy="120" r="115" fill="#fff" opacity=".35"/>
+  <ellipse cx="400" cy="500" rx="270" ry="36" fill="#6e573e" opacity=".15"/><ellipse cx="400" cy="345" rx="280" ry="185" fill="url(#steamer)"/><ellipse cx="400" cy="338" rx="232" ry="148" fill="#e8cc9d"/><g fill="none" stroke="#c49a65" stroke-width="5" opacity=".6"><path d="M190 320h420M200 370h400M235 420h330"/></g>
+  <g fill="#f5f0df" stroke="#d7cdb4" stroke-width="3"><path d="M275 310c0-54 42-88 92-88s92 34 92 88c-30 30-154 30-184 0Z"/><path d="M430 298c0-50 38-82 84-82s84 32 84 82c-28 28-140 28-168 0Z"/><path d="M330 404c0-48 36-78 80-78s80 30 80 78c-26 26-134 26-160 0Z"/></g>
+  <g fill="#7ea36c" opacity=".85"><path d="M300 280c20-26 46-40 74-40 26 0 50 14 68 40-24 10-48 16-72 16s-46-6-70-16Z"/><path d="M452 270c18-24 42-36 68-36 24 0 46 12 62 36-22 10-44 14-66 14s-42-4-64-14Z"/><path d="M350 372c16-22 38-34 62-34 22 0 42 12 56 34-20 8-40 12-60 12s-38-4-58-12Z"/></g>
+  <g fill="none" stroke="#fffaf1" stroke-width="7" stroke-linecap="round" opacity=".85"><path d="M320 180c-18-26 18-38 0-64"/><path d="M405 150c-18-26 18-38 0-64"/><path d="M490 178c-18-26 18-38 0-64"/></g>
+</svg>

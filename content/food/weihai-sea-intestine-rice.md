@@ -7,6 +7,11 @@ budgetFit: careful
 order: 2
 summary: 海肠脆弹，酱汁拌饭，是胶东一带很受欢迎的吃法。
 note: 官方美食地图提到老锅桥海鲜酒楼、众想海鲜烧烤渔家菜，先看菜单价格。
+image:
+  src: /images/food/weihai-sea-intestine-rice.svg
+  alt: 米饭上铺着海肠和葱花插画
+  credit: 本站原创插画
+  license: 原创插画
 status: confirmed
 sources: [wh-food]
 ---

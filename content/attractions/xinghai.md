@@ -9,6 +9,12 @@ walking: 2,000–4,000 步
 cost: 免费
 winter: 海边风大，体感比市区低；雪后地面可能湿滑。广场音乐喷泉冬季停演。
 booking: 无需预约。
+image:
+  src: /images/attractions/xinghai.jpg
+  alt: 两个人坐在星海湾边看海
+  credit: 摄影：CEphoto, Uwe Aranas
+  license: CC BY-SA 3.0
+  sourceUrl: https://commons.wikimedia.org/wiki/File:Dalian_Liaoning_China_Two-Chinese-at-Xinghai-Bay-01.jpg
 status: reference
 sources: [dl-xinghai, dl-fountain, dalian-climate]
 ---

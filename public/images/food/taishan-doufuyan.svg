@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="t d">
+  <title id="t">泰山豆腐宴插画</title><desc id="d">白瓷盘里摆着金黄的豆腐块、酱汁和葱花。</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6eadb"/><stop offset="1" stop-color="#e7c4b1"/></linearGradient><radialGradient id="p" cx=".45" cy=".4" r=".65"><stop stop-color="#fffdf8"/><stop offset="1" stop-color="#e6d7c8"/></radialGradient></defs>
+  <rect width="800" height="600" fill="url(#bg)"/><circle cx="650" cy="110" r="150" fill="#fff4e5" opacity=".55"/>
+  <ellipse cx="400" cy="500" rx="270" ry="44" fill="#8d5b45" opacity=".16"/>
+  <ellipse cx="400" cy="345" rx="255" ry="178" fill="url(#p)"/><ellipse cx="400" cy="345" rx="205" ry="137" fill="none" stroke="#d9c7b6" stroke-width="3"/>
+  <g fill="#e4a956" stroke="#c9853e" stroke-width="3">
+    <rect x="275" y="255" width="94" height="74" rx="14"/><rect x="386" y="225" width="98" height="80" rx="14"/><rect x="495" y="270" width="88" height="70" rx="14"/><rect x="320" y="345" width="102" height="76" rx="14"/><rect x="446" y="352" width="96" height="72" rx="14"/>
+  </g>
+  <g fill="#8f4a2b" opacity=".75"><path d="M295 279c26 18 52 18 74 0-10 28-62 38-74 0Z"/><path d="M406 250c28 18 54 18 76 0-12 30-64 38-76 0Z"/><path d="M340 370c28 18 58 18 82 0-14 30-68 38-82 0Z"/></g>
+  <g fill="#5e9b66"><circle cx="308" cy="245" r="8"/><circle cx="340" cy="236" r="6"/><circle cx="470" cy="220" r="8"/><circle cx="512" cy="300" r="7"/><circle cx="380" cy="395" r="7"/><circle cx="545" cy="385" r="6"/></g>
+  <g fill="none" stroke="#fff8ec" stroke-width="6" stroke-linecap="round" opacity=".8"><path d="M320 170c-18-25 18-36 0-62"/><path d="M405 145c-18-25 18-36 0-62"/><path d="M490 166c-18-25 18-36 0-62"/></g>
+</svg>

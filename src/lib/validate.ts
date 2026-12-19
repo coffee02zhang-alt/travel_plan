@@ -142,6 +142,13 @@ export function validateContent(): ValidationResult {
   const food = loadCollection('content/food', foodSchema, errors);
   const guides = loadCollection('content/guides', guideSchema, errors);
 
+  for (const entry of [...attractions, ...food]) {
+    const image = entry.data.image as { src?: string } | undefined;
+    if (image?.src && !existsSync(resolve(process.cwd(), 'public', image.src.replace(/^\//, '')))) {
+      errors.push(`${entry.file}：图片文件不存在 public${image.src}`);
+    }
+  }
+
   const sourceIds = new Set((sources ?? []).map((source) => source.id));
   if (sources) {
     for (const id of duplicateIds(sources.map((source) => source.id)))

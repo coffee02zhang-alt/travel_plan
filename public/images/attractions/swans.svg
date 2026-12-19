@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title desc">
+  <title id="title">荣成大天鹅插画</title>
+  <desc id="desc">两只白色大天鹅在冬日暖色水面上相对游动，远处有芦苇和雪点。</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dfeaf2"/>
+      <stop offset=".55" stop-color="#f2e6dc"/>
+      <stop offset="1" stop-color="#e7c9bd"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b7d1da"/>
+      <stop offset="1" stop-color="#6e9aaa"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff4e3"/>
+      <stop offset="1" stop-color="#f6d5b8" stop-opacity=".2"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky)"/>
+  <circle cx="610" cy="150" r="120" fill="url(#sun)"/>
+  <path d="M0 365c120-28 220 16 340-4s250-38 460 4v235H0Z" fill="url(#water)"/>
+  <g stroke="#5d7f8f" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55">
+    <path d="M70 510c50-12 100 12 150 0s100 10 150 0"/>
+    <path d="M430 535c45-10 95 10 145 0s80 8 120 0"/>
+    <path d="M200 557c50-10 90 8 140 0"/>
+  </g>
+  <g stroke="#6f6a5e" stroke-width="3" stroke-linecap="round">
+    <path d="M34 470c8-70 20-116 38-154M72 470c-2-58 8-110 26-146M112 470c6-45 16-82 34-108M700 474c-4-56-14-98-28-128M744 474c4-50 10-88 22-116"/>
+    <path d="M70 330c-14-12-20-24-22-38M90 340c12-10 18-22 22-36M728 356c-12-10-18-20-20-32M760 370c10-8 16-18 20-30" fill="none"/>
+  </g>
+  <g>
+    <path d="M272 454c-26-42-12-86 22-102 36-16 78 8 74 46-4 32-36 54-96 56Z" fill="#fffdf8"/>
+    <path d="M294 420c-4-64 10-124 46-166 26-30 66-34 86-8 16 20 10 50-10 62-18 12-38 6-48-8" fill="none" stroke="#fffdf8" stroke-width="28" stroke-linecap="round"/>
+    <path d="M394 216c22-12 50-8 64 10-22 2-42 10-58 24Z" fill="#e8a15f"/>
+    <circle cx="432" cy="220" r="4" fill="#273b45"/>
+    <path d="M351 282c18 14 24 38 16 60" fill="none" stroke="#e4ded2" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g>
+    <path d="M520 438c20-36 60-44 92-24 28 18 30 52 6 74-28 24-70 16-98-50Z" fill="#fffdf8"/>
+    <path d="M548 434c10-52 36-92 76-110 26-12 54-2 58 20 4 20-14 36-34 34-14-2-22-12-22-24" fill="none" stroke="#fffdf8" stroke-width="26" stroke-linecap="round"/>
+    <path d="M650 332c18-8 38-4 50 8-18 2-34 8-46 18Z" fill="#e8a15f"/>
+    <circle cx="674" cy="337" r="4" fill="#273b45"/>
+    <path d="M590 386c-10 18-10 40 0 58" fill="none" stroke="#e4ded2" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g fill="#fffaf2" opacity=".9">
+    <circle cx="120" cy="110" r="4"/><circle cx="210" cy="72" r="3"/><circle cx="300" cy="140" r="5"/><circle cx="470" cy="92" r="3"/><circle cx="680" cy="96" r="4"/><circle cx="730" cy="200" r="3"/><circle cx="90" cy="230" r="3"/><circle cx="520" cy="190" r="2.5"/><circle cx="380" cy="60" r="2.5"/>
+  </g>
+</svg>

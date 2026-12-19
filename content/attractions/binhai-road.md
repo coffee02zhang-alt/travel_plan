@@ -9,6 +9,12 @@ walking: 中段一小段约 3 小时步行，远超过这次想要的强度
 cost: 免费，打车或包车另计
 winter: 木栈道可能结冰，海边风大，旺季节假日观光车冬季通常停运。
 booking: 无需预约。
+image:
+  src: /images/attractions/binhai-road.jpg
+  alt: 滨海路沿着山崖和海岸转弯
+  credit: 摄影：燃玉
+  license: CC BY-SA 3.0
+  sourceUrl: https://commons.wikimedia.org/wiki/File:%E6%BB%A8%E6%B5%B7%E4%B8%AD%E8%B7%AF%E7%BA%A65000%E7%B1%B3(retouched).jpg
 status: unconfirmed
 sources: []
 ---

@@ -7,6 +7,11 @@ budgetFit: fits
 order: 4
 summary: 热汤配酥皮火烧，是泰安人常吃的早饭组合。
 note: 登山前一晚先找好营业早的店，别为了排队耽误进山。
+image:
+  src: /images/food/taian-breakfast.svg
+  alt: 深色糁汤和金黄的火烧插画
+  credit: 本站原创插画
+  license: 原创插画
 status: confirmed
 sources: [taian-food]
 ---

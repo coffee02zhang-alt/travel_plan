@@ -6,7 +6,7 @@ import StatusLabel from '../../components/StatusLabel.astro';
 import SourceList from '../../components/SourceList.astro';
 import { latestAccessed } from '../../lib/content';
 import { decisionMeta } from '../../lib/status';
-import { withBase } from '../../lib/paths';
+import { asset, withBase } from '../../lib/paths';
 
 export async function getStaticPaths() {
   const attractions = await getCollection('attractions');
@@ -22,6 +22,7 @@ const attraction = entry.data;
 const { Content } = await render(entry);
 const city = (await getCollection('cities')).find((item) => item.id === attraction.city);
 const checkedOn = latestAccessed(attraction.sources);
+const image = attraction.image;
 ---
 
 <BaseLayout title={attraction.name} description={attraction.summary}>
@@ -34,7 +35,7 @@ const checkedOn = latestAccessed(attraction.sources);
       <span>{attraction.name}</span>
     </nav>
 
-    <header class="page-head">
+    <header class="attraction-head">
       <p class="eyebrow">
         {city?.data.name ?? attraction.city} · {decisionMeta[attraction.decision].label}
       </p>
@@ -45,6 +46,21 @@ const checkedOn = latestAccessed(attraction.sources);
         {attraction.decision === 'optional' && <span class="note-tag">不计入基础预算</span>}
         {attraction.decision === 'skipped' && <span class="note-tag">这次不安排</span>}
       </div>
+
+      <figure class="cover">
+        <img src={asset(image.src)} alt={image.alt} width="1600" height="1067" />
+        <figcaption>
+          {image.credit} · {image.license}
+          {image.sourceUrl && (
+            <>
+              {' · '}
+              <a href={image.sourceUrl} target="_blank" rel="noopener noreferrer">
+                图片来源
+              </a>
+            </>
+          )}
+        </figcaption>
+      </figure>
     </header>
 
     <div class="page-grid page-grid--sidebar">
@@ -63,7 +79,7 @@ const checkedOn = latestAccessed(attraction.sources);
             <dd>{attraction.cost}</dd>
           </div>
           <div>
-            <dt>冬季情况</dt>
+            <dt>冬天</dt>
             <dd>{attraction.winter}</dd>
           </div>
           <div>
@@ -88,11 +104,11 @@ const checkedOn = latestAccessed(attraction.sources);
           </a>
         )}
         <a class="aside-link" href={withBase('/attractions/')}>
-          <span>继续比较</span>
+          <span>其他景点</span>
           <strong>全部景点</strong>
         </a>
         <a class="aside-link" href={withBase('/route/')}>
-          <span>回到日程</span>
+          <span>日程</span>
           <strong>七天路线</strong>
         </a>
       </aside>
@@ -101,8 +117,19 @@ const checkedOn = latestAccessed(attraction.sources);
 </BaseLayout>
 
 <style>
-  .page-head h1 {
-    font-size: clamp(2.4rem, 1.8rem + 2.5vw, 3.8rem);
+  .attraction-head {
+    padding-block: 1.5rem 2rem;
+  }
+
+  .attraction-head h1 {
+    margin-top: 0.35rem;
+    font-size: clamp(2.8rem, 2rem + 3.2vw, 5rem);
+    line-height: 1.05;
+  }
+
+  .attraction-head .lead {
+    margin-top: 0.9rem;
+    max-width: 36em;
   }
 
   .status-row {
@@ -118,32 +145,54 @@ const checkedOn = latestAccessed(attraction.sources);
     font-size: var(--text-xs);
   }
 
+  .cover {
+    margin: 1.8rem 0 0;
+  }
+
+  .cover img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    max-height: 600px;
+    object-fit: cover;
+    border-radius: 44px;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .cover figcaption {
+    margin-top: 0.55rem;
+    color: var(--ink-muted);
+    font-size: 0.72rem;
+    text-align: right;
+  }
+
   .facts {
     display: grid;
-    gap: 0;
-    border-top: 1px solid var(--line-strong);
+    grid-template-columns: 1fr;
+    gap: 1rem 1.8rem;
+    padding-bottom: 0.5rem;
   }
 
   .facts div {
-    display: grid;
-    grid-template-columns: 6.5rem minmax(0, 1fr);
-    gap: 0.8rem;
-    padding-block: 0.7rem;
-    border-bottom: 1px solid var(--line);
-    font-size: 0.92rem;
-    line-height: 1.65;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgb(23 42 54 / 14%);
   }
 
   .facts dt {
-    color: var(--ink-muted);
+    color: var(--coral-deep);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
   }
 
   .facts dd {
-    font-weight: 500;
+    margin-top: 0.3rem;
+    font-size: 0.92rem;
+    line-height: 1.75;
   }
 
   .attraction-body {
-    margin-top: 2rem;
+    margin-top: 2.2rem;
   }
 
   .aside-links {
@@ -155,15 +204,14 @@ const checkedOn = latestAccessed(attraction.sources);
   .aside-link {
     display: grid;
     gap: 0.1rem;
-    padding: 0.75rem 0.85rem;
-    border: 1px solid var(--line);
-    background: var(--surface);
+    padding: 0.7rem 0.9rem;
+    border-radius: var(--radius-md);
     color: var(--ink);
     text-decoration: none;
   }
 
   .aside-link:hover {
-    border-color: var(--ink);
+    background: rgb(255 255 255 / 58%);
     color: var(--ink);
   }
 
@@ -173,20 +221,31 @@ const checkedOn = latestAccessed(attraction.sources);
   }
 
   .aside-link strong {
-    font-size: 0.95rem;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
     font-weight: 600;
   }
 
-  @media (max-width: 639px) {
-    .facts div {
-      grid-template-columns: 1fr;
-      gap: 0.15rem;
+  @media (min-width: 640px) {
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 980px) {
+    .facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
   @media print {
-    .aside-links {
+    .aside-links,
+    .cover {
       display: none;
+    }
+
+    .attraction-head {
+      padding-block: 0 1rem;
     }
   }
 </style>

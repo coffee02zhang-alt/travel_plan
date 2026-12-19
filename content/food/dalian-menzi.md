@@ -7,6 +7,11 @@ budgetFit: fits
 order: 1
 summary: 红薯淀粉煎成外脆里软的小块，浇上酱汁和海鲜。
 note: 趁热吃，凉了口感发硬。不要一次买太多。
+image:
+  src: /images/food/dalian-menzi.svg
+  alt: 盘子里琥珀色的三鲜焖子插画
+  credit: 本站原创插画
+  license: 原创插画
 status: confirmed
 sources: [dl-food]
 ---

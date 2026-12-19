@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="t d">
+  <title id="t">糁汤和油酥火烧插画</title><desc id="d">一碗深色热汤旁边叠着几块金黄的酥皮火烧。</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8e7d5"/><stop offset="1" stop-color="#e8bfa0"/></linearGradient><linearGradient id="soup" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a36138"/><stop offset="1" stop-color="#6f3b21"/></linearGradient></defs>
+  <rect width="800" height="600" fill="url(#bg)"/><ellipse cx="400" cy="520" rx="300" ry="34" fill="#7e4b32" opacity=".16"/>
+  <g><ellipse cx="305" cy="330" rx="155" ry="145" fill="#f9f0df"/><ellipse cx="305" cy="308" rx="126" ry="98" fill="url(#soup)"/><path d="M220 306c48-34 118-32 164 4" fill="none" stroke="#d9a06d" stroke-width="5" opacity=".65"/><g fill="#e7c18e" opacity=".85"><circle cx="264" cy="280" r="6"/><circle cx="318" cy="336" r="5"/><circle cx="352" cy="286" r="7"/><circle cx="286" cy="350" r="4"/></g></g>
+  <g><ellipse cx="575" cy="390" rx="150" ry="48" fill="#f8eddd"/><ellipse cx="565" cy="346" rx="120" ry="62" fill="#d99948"/><ellipse cx="565" cy="322" rx="112" ry="56" fill="#e8b15f"/><ellipse cx="565" cy="302" rx="96" ry="46" fill="#f0c27a"/><path d="M482 306c54-26 112-26 166 0M494 326c48-22 96-22 142 0" fill="none" stroke="#c6883d" stroke-width="4" opacity=".55"/></g>
+  <g fill="none" stroke="#fff8ef" stroke-width="7" stroke-linecap="round" opacity=".85"><path d="M260 180c-18-26 18-38 0-64"/><path d="M330 160c-18-26 18-38 0-64"/></g>
+</svg>
