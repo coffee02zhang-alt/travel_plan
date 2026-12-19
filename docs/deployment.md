@@ -45,16 +45,15 @@ git push -u origin feat/site-foundation
 
 合并到 `main` **不会自动上线**。部署要单独触发，避免合代码和上线混成一次确认：
 
-- 推荐：在 `main` 的合并提交上打版本标签，然后推送标签：
+- 推荐：在 GitHub 的 **Actions → Deploy to GitHub Pages → Run workflow**，分支选择 `main`，再点运行。当前仓库的 `github-pages` 环境默认只允许 `main`，这条路径不需要额外设置。
+- 如果想用版本标签触发，先在 **Settings → Environments → github-pages → Deployment branches and tags** 添加一条 `v*` 的 Tag 规则。否则部署任务会在环境规则处失败，即使构建已经成功。加好规则后再：
 
   ```bash
   git switch main
   git pull --ff-only
-  git tag v1.0.0
-  git push origin v1.0.0
+  git tag v1.0.1
+  git push origin v1.0.1
   ```
-
-- 或者在 GitHub 的 Actions → Deploy to GitHub Pages → Run workflow，选择 `main`。
 
 `Deploy to GitHub Pages` 会重新跑完整检查、浏览器测试和构建，然后把 `dist/` 上传到 Pages。不要从功能分支或 PR 手动触发部署。
 
@@ -65,7 +64,7 @@ git push -u origin feat/site-foundation
 1. 编辑 `content/` 里的文件；说明见 [content-guide.md](content-guide.md)。
 2. 本地运行 `npm run verify`，必要时 `npm run test:e2e`。
 3. 在功能分支提交、推送，创建 PR。
-4. CI 通过并由你确认合并后，再推送新的版本标签（例如 `v1.0.1`）或手动触发部署。
+4. CI 通过并由你确认合并后，从 `main` 手动触发部署；如果已配置 `v*` 环境规则，也可以推送新的版本标签（例如 `v1.0.1`）。
 
 ## 部署工作流做了什么
 
@@ -76,7 +75,7 @@ git push -u origin feat/site-foundation
 
 ## 回滚
 
-- 代码问题：`git revert` 有问题的提交，走 PR 合并，再部署新标签。
+- 代码问题：`git revert` 有问题的提交，走 PR 合并，再从 `main` 手动部署。
 - 内容问题：改回 `content/` 里的文件，同样走 PR。
 - 紧急下线：仓库 Settings → Pages 暂时取消发布，或把 `content/trip.yaml` 的 `indexable` 保持为 `false` 并删除 Pages 部署。
 
