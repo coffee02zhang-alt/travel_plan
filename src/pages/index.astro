@@ -14,6 +14,27 @@ const summary = summarizeBudget(budget);
 const days = (await getCollection('days')).sort((a, b) => a.data.day - b.data.day);
 const cities = await getCollection('cities');
 const cityBySlug = new Map(cities.map((city) => [city.id, city.data]));
+const attractions = await getCollection('attractions');
+const attractionBySlug = new Map(attractions.map((item) => [item.id, item.data]));
+const heroSlots = [
+  { slug: 'taishan', day: 2, className: 'one' },
+  { slug: 'swans', day: 4, className: 'two' },
+  { slug: 'xinghai', day: 6, className: 'three' },
+];
+const heroShots = heroSlots.map((slot) => {
+  const attraction = attractionBySlug.get(slot.slug);
+  const day = days.find((item) => item.data.day === slot.day);
+  if (!attraction || !day) throw new Error(`首页图片缺少内容：${slot.slug}`);
+  return {
+    ...slot,
+    name: attraction.name,
+    cityName: cityBySlug.get(attraction.city)?.name ?? attraction.city,
+    date: day.data.date,
+    image: attraction.image,
+  };
+});
+const photoShots = heroShots.filter((shot) => shot.image.sourceUrl);
+const illustrationShots = heroShots.filter((shot) => !shot.image.sourceUrl);
 ---
 
 <BaseLayout title={trip.shortTitle} description={trip.description}>
@@ -21,7 +42,9 @@ const cityBySlug = new Map(cities.map((city) => [city.id, city.data]));
     <div class="hero-moon" aria-hidden="true"></div>
     <div class="container hero-grid">
       <div class="hero-copy">
-        <p class="hero-kicker">Winter, 2027 · 七天</p>
+        <p class="hero-kicker">
+          Winter, {trip.startDate.slice(0, 4)} · {days.length} 天
+        </p>
         <h1>
           泰山、海风，
           <br />
@@ -40,52 +63,32 @@ const cityBySlug = new Map(cities.map((city) => [city.id, city.data]));
       </div>
 
       <div class="hero-gallery" aria-label="旅途中的三个画面">
-        <figure class="shot shot--one">
-          <img
-            src={asset('/images/attractions/taishan.jpg')}
-            alt="泰山南天门附近的石阶和崖壁"
-            width="1600"
-            height="1067"
-          />
-          <figcaption>泰山 · 01.24</figcaption>
-        </figure>
-        <figure class="shot shot--two">
-          <img
-            src={asset('/images/attractions/swans.svg')}
-            alt="两只大天鹅在冬日水面上相对游动"
-            width="800"
-            height="600"
-          />
-          <figcaption>荣成 · 01.26</figcaption>
-        </figure>
-        <figure class="shot shot--three">
-          <img
-            src={asset('/images/attractions/xinghai.jpg')}
-            alt="两个人坐在星海湾边看海"
-            width="1600"
-            height="1067"
-          />
-          <figcaption>大连 · 01.28</figcaption>
-        </figure>
+        {heroShots.map((shot) => (
+          <figure class:list={['shot', `shot--${shot.className}`]}>
+            <img
+              src={asset(shot.image.src)}
+              alt={shot.image.alt}
+              width={shot.image.src.endsWith('.svg') ? '800' : '1600'}
+              height={shot.image.src.endsWith('.svg') ? '600' : '1067'}
+            />
+            <figcaption>
+              {shot.cityName} · {formatShortDate(shot.date)}
+            </figcaption>
+          </figure>
+        ))}
       </div>
       <p class="hero-credit">
-        照片：
-        <a
-          href="https://commons.wikimedia.org/wiki/File:50304-Taishan_(49055660366).jpg"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          xiquinhosilva
-        </a>
-        (CC BY 2.0)、
-        <a
-          href="https://commons.wikimedia.org/wiki/File:Dalian_Liaoning_China_Two-Chinese-at-Xinghai-Bay-01.jpg"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          CEphoto, Uwe Aranas
-        </a>
-        (CC BY-SA 3.0)；天鹅为本站插画。
+        {photoShots.length > 0 && '照片：'}
+        {photoShots.map((shot, index) => (
+          <span>
+            {index > 0 && '、'}
+            <a href={shot.image.sourceUrl} target="_blank" rel="noopener noreferrer">
+              {shot.image.credit.replace(/^摄影：/, '')}（{shot.image.license}）
+            </a>
+          </span>
+        ))}
+        {illustrationShots.length > 0 &&
+          `；${illustrationShots.map((shot) => shot.name).join('、')}为本站插画。`}
       </p>
     </div>
   </section>
@@ -93,7 +96,9 @@ const cityBySlug = new Map(cities.map((city) => [city.id, city.data]));
   <section class="section days-section" aria-labelledby="days-title">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow">January 23 — 29</p>
+        <p class="eyebrow">
+          {formatShortDate(trip.startDate)} — {formatShortDate(trip.endDate)}
+        </p>
         <h2 id="days-title">每天做什么</h2>
       </div>
       <div class="day-list">
@@ -140,6 +145,14 @@ const cityBySlug = new Map(cities.map((city) => [city.id, city.data]));
           <p class="eyebrow">Budget &amp; notes</p>
           <h2 id="closing-title">费用和出门前</h2>
           <p>两个人合住，夜船四等舱。下面是整趟的预算和要提前准备的东西。</p>
+          <div class="closing-reminders">
+            {trip.risks.map((risk) => (
+              <a href={withBase(risk.link)}>
+                <strong>{risk.title}</strong>
+                <span>{risk.body}</span>
+              </a>
+            ))}
+          </div>
         </div>
         <div class="closing-cost">
           <span>人均预算</span>
@@ -412,10 +425,36 @@ const cityBySlug = new Map(cities.map((city) => [city.id, city.data]));
     font-size: clamp(1.9rem, 1.5rem + 1.5vw, 2.7rem);
   }
 
-  .closing-copy p:last-child {
+  .closing-copy > p:not(.eyebrow) {
     margin-top: 0.7rem;
     max-width: 26rem;
     line-height: 1.8;
+  }
+
+  .closing-reminders {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 1rem;
+    max-width: 28rem;
+  }
+
+  .closing-reminders a {
+    display: grid;
+    gap: 0.1rem;
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .closing-reminders strong {
+    color: var(--apricot);
+    font-weight: 600;
+  }
+
+  .closing-reminders a:hover span {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .closing-cost span {
@@ -550,6 +589,41 @@ const cityBySlug = new Map(cities.map((city) => [city.id, city.data]));
     .hero-intro,
     .closing-copy h2,
     .closing-cost strong {
+      color: #111;
+    }
+  }
+
+  @media print {
+    .hero,
+    .recs-panel,
+    .closing-panel {
+      background: #fff !important;
+      color: #111 !important;
+      box-shadow: none !important;
+    }
+
+    .hero-kicker,
+    .hero-date,
+    .hero-intro,
+    .hero-links a,
+    .hero-credit,
+    .hero-credit a,
+    .recs-head .eyebrow,
+    .rec-date,
+    .closing-copy h2,
+    .closing-copy p,
+    .closing-reminders a,
+    .closing-reminders strong,
+    .closing-cost span,
+    .closing-cost strong,
+    .closing-cost p,
+    .closing-links a {
+      color: #111 !important;
+    }
+
+    .hero-links a span {
+      border: 1px solid #111;
+      background: #fff;
       color: #111;
     }
   }

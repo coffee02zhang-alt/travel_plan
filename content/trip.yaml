@@ -17,11 +17,11 @@ route:
   - weihai
   - dalian
 risks:
-  - title: 泰山先看风，再看山
+  - title: 泰山索道
     severity: warning
-    body: 索道遇大风、雨雪会停，山路结冰时景区会临时关闭。出发当天先查公告；上不去就改岱庙，不把登顶当成必须完成的任务。
+    body: 出发当天看泰山景区公告，索道停了就改岱庙。
     link: /route/day-2/
-  - title: 夜船停航就要改计划
+  - title: 威海船班
     severity: warning
-    body: 威海到大连的海上航线遇到大风会全天停航。21:30 的船放在第 5 天晚上，停航时先问港口的次日安排，不要临时赶去别的城市。
+    body: 当天看威海港通航消息，停航就先问次日安排。
     link: /route/day-5/

@@ -668,4 +668,24 @@ const remainingPct = Math.max(0, Math.min(100, (summary.buffer / summary.cap) * 
     background: transparent;
     border-radius: 0;
   }
+
+  @media print {
+    .budget-top {
+      border: 1px solid #999;
+      border-radius: 0;
+      background: #fff !important;
+      box-shadow: none;
+    }
+
+    .big-number,
+    .big-number span,
+    .big-number strong,
+    .big-number small {
+      color: #111 !important;
+    }
+
+    .budget-bar {
+      border: 1px solid #999;
+    }
+  }
 </style>

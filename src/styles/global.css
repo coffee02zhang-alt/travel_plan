@@ -523,6 +523,13 @@ summary {
     line-height: 1.45;
   }
 
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
   .site-header,
   .site-footer,
   .skip-link,

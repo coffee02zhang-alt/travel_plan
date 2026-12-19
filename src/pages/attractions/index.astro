@@ -42,33 +42,51 @@ const groups = [
           </div>
           <div class="mosaic">
             {items.map((item) => (
-              <a class="mosaic-card" href={withBase(`/attractions/${item.id}/`)}>
+              <article class="mosaic-card">
                 <div class="mosaic-art">
-                  <img
-                    src={asset(item.data.image.src)}
-                    alt={item.data.image.alt}
-                    loading="lazy"
-                    width="1600"
-                    height="1067"
-                  />
+                  <a
+                    class="mosaic-art-link"
+                    href={withBase(`/attractions/${item.id}/`)}
+                    aria-label={item.data.name}
+                  >
+                    <img
+                      src={asset(item.data.image.src)}
+                      alt={item.data.image.alt}
+                      loading="lazy"
+                      width="1600"
+                      height="1067"
+                    />
+                  </a>
                   <span class="mosaic-tag">
                     {cityNames.get(item.data.city)} · {decisionMeta[item.data.decision].label}
                   </span>
                 </div>
                 <div class="mosaic-copy">
-                  {item.data.image.sourceUrl && (
-                    <p class="mosaic-credit">
-                      {item.data.image.credit} · {item.data.image.license}
-                    </p>
-                  )}
-                  <h3>{item.data.name}</h3>
+                  <p class="mosaic-credit">
+                    {item.data.image.credit} · {item.data.image.license}
+                    {item.data.image.sourceUrl && (
+                      <>
+                        {' · '}
+                        <a
+                          href={item.data.image.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          来源
+                        </a>
+                      </>
+                    )}
+                  </p>
+                  <h3>
+                    <a href={withBase(`/attractions/${item.id}/`)}>{item.data.name}</a>
+                  </h3>
                   <p>{item.data.summary}</p>
                   <p class="mosaic-meta">
                     <span>{item.data.duration}</span>
                     <span>{item.data.cost}</span>
                   </p>
                 </div>
-              </a>
+              </article>
             ))}
           </div>
         </section>
@@ -114,8 +132,13 @@ const groups = [
     box-shadow: var(--shadow-soft);
   }
 
+  .mosaic-art-link {
+    display: block;
+  }
+
   .mosaic-art img {
     width: 100%;
+    height: auto;
     aspect-ratio: 4 / 3;
     object-fit: cover;
     transition: transform 500ms ease;
@@ -152,6 +175,11 @@ const groups = [
 
   .mosaic-copy h3 {
     font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.95rem);
+  }
+
+  .mosaic-copy h3 a {
+    color: inherit;
+    text-decoration: none;
   }
 
   .mosaic-card:hover h3 {
@@ -200,6 +228,10 @@ const groups = [
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .mosaic-art-link {
+      display: block;
+    }
+
     .mosaic-art img {
       transition: none;
     }
