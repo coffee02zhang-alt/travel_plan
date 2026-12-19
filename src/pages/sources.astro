@@ -1,0 +1,204 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getBudget, getSources } from '../lib/content';
+import { withBase } from '../lib/paths';
+
+const sources = getSources();
+const days = await getCollection('days');
+const cities = await getCollection('cities');
+const attractions = await getCollection('attractions');
+const food = await getCollection('food');
+const guides = await getCollection('guides');
+const budget = getBudget();
+
+type Usage = { label: string; href: string };
+const usage = new Map<string, Usage[]>();
+const addUsage = (ids: string[], item: Usage) => {
+  for (const id of new Set(ids)) {
+    const list = usage.get(id) ?? [];
+    list.push(item);
+    usage.set(id, list);
+  }
+};
+
+for (const entry of days)
+  addUsage(entry.data.sources, {
+    label: `第 ${entry.data.day} 天`,
+    href: withBase(`/route/day-${entry.data.day}/`),
+  });
+for (const entry of cities)
+  addUsage(entry.data.sources, { label: entry.data.name, href: withBase(`/cities/${entry.id}/`) });
+for (const entry of attractions)
+  addUsage(entry.data.sources, {
+    label: entry.data.name,
+    href: withBase(`/attractions/${entry.id}/`),
+  });
+for (const entry of food)
+  addUsage(entry.data.sources, { label: entry.data.name, href: withBase('/food/') });
+for (const entry of guides)
+  addUsage(entry.data.sources, { label: entry.data.title, href: withBase(`/guides/${entry.id}/`) });
+for (const item of budget.items)
+  addUsage(item.sources, { label: '预算', href: withBase('/budget/') });
+
+const kindLabel = {
+  official: '官方',
+  media: '媒体',
+  reference: '资料',
+} as const;
+---
+
+<BaseLayout
+  title="资料来源"
+  description="手册里的价格、时刻和开放时间来自哪里，以及每一条来源被哪些页面使用。"
+>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href={withBase('/')}>首页</a>
+      <span aria-hidden="true">/</span>
+      <span>资料来源</span>
+    </nav>
+
+    <header class="page-head">
+      <p class="eyebrow">可以往回查</p>
+      <h1>每个数字，都有出处</h1>
+      <p class="lead">
+        全部来源在 2026-12-19
+        打开核对。官方页面优先；往年规则和二手气候资料只作参考。出行前请重新查看对应的官方公告。
+      </p>
+    </header>
+
+    <ol class="source-list">
+      {sources.map((source, index) => {
+        const uses = usage.get(source.id) ?? [];
+        return (
+          <li class="source-item">
+            <span class="source-num numeric" aria-hidden="true">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <div>
+              <p class="source-kind">{kindLabel[source.kind]}</p>
+              <h2>
+                <a href={source.url} target="_blank" rel="noopener noreferrer">
+                  {source.title}
+                </a>
+              </h2>
+              <p class="source-meta">
+                {source.publisher}
+                {source.published ? ` · 发布于 ${source.published}` : ''} · 访问于 {source.accessed}
+              </p>
+              {source.note && <p class="source-note">{source.note}</p>}
+              <p class="source-url">{source.url}</p>
+              {uses.length > 0 && (
+                <p class="source-uses">
+                  <span>用于：</span>
+                  {uses.map((item, useIndex) => (
+                    <>
+                      {useIndex > 0 && <span aria-hidden="true">、</span>}
+                      <a href={item.href}>{item.label}</a>
+                    </>
+                  ))}
+                </p>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</BaseLayout>
+
+<style>
+  .source-list {
+    max-width: 56rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .source-item {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: 0.8rem;
+    padding-block: 1.3rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .source-num {
+    color: var(--line-strong);
+    font-size: 0.8rem;
+    font-weight: 650;
+    padding-top: 0.2rem;
+  }
+
+  .source-kind {
+    color: var(--accent);
+    font-size: 0.7rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+  }
+
+  h2 {
+    margin-top: 0.15rem;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    line-height: 1.4;
+  }
+
+  h2 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  h2 a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+
+  .source-meta,
+  .source-note,
+  .source-url,
+  .source-uses {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+
+  .source-meta {
+    margin-top: 0.25rem;
+  }
+
+  .source-note {
+    margin-top: 0.25rem;
+  }
+
+  .source-url {
+    display: none;
+    overflow-wrap: anywhere;
+    color: var(--ink);
+  }
+
+  .source-uses {
+    margin-top: 0.4rem;
+  }
+
+  .source-uses a {
+    color: var(--ink);
+  }
+
+  @media print {
+    .source-item {
+      break-inside: avoid;
+    }
+
+    .source-url {
+      display: block;
+    }
+
+    h2 a {
+      text-decoration: none;
+    }
+  }
+</style>

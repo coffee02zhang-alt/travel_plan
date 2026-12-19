@@ -1,0 +1,623 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusLabel from '../../components/StatusLabel.astro';
+import SourceList from '../../components/SourceList.astro';
+import { getBudget, latestAccessed } from '../../lib/content';
+import { summarizeBudget, formatYuan } from '../../lib/budget';
+import { formatDate, formatShortDate, weekday } from '../../lib/dates';
+import { walkingMeta } from '../../lib/status';
+import { withBase } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const days = (await getCollection('days')).sort((a, b) => a.data.day - b.data.day);
+  return days.map((entry, index) => ({
+    params: { day: String(entry.data.day) },
+    props: {
+      entry,
+      previous: days[index - 1],
+      next: days[index + 1],
+      allDays: days,
+    },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'days'>;
+  previous?: CollectionEntry<'days'>;
+  next?: CollectionEntry<'days'>;
+  allDays: CollectionEntry<'days'>[];
+}
+
+const { entry, previous, next, allDays } = Astro.props;
+const day = entry.data;
+const { Content } = await render(entry);
+
+const city = (await getCollection('cities')).find((item) => item.id === day.city);
+const attractions = new Map(
+  (await getCollection('attractions')).map((item) => [item.id, item.data])
+);
+const budget = getBudget();
+const summary = summarizeBudget(budget);
+const dayItems = budget.items.filter((item) => item.kind === 'cost' && item.day === day.day);
+const daySpend = summary.byDay.find((item) => item.day === day.day)?.amount ?? 0;
+const bookingCount = day.schedule.filter((item) => item.booking).length;
+const checkedOn = latestAccessed(day.sources);
+---
+
+<BaseLayout title={`第 ${day.day} 天：${day.title}`} description={day.summary}>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href={withBase('/')}>首页</a>
+      <span aria-hidden="true">/</span>
+      <a href={withBase('/route/')}>路线</a>
+      <span aria-hidden="true">/</span>
+      <span>第 {day.day} 天</span>
+    </nav>
+
+    <header class="page-head day-head">
+      <p class="eyebrow">
+        第 {day.day} 天 · {formatDate(day.date)} · {weekday(day.date)} ·{' '}
+        {city?.data.name ?? day.city}
+      </p>
+      <h1>{day.title}</h1>
+      <p class="lead">{day.summary}</p>
+
+      <div class="glance" aria-label="当天要点">
+        <div class="glance-item">
+          <span class="glance-label">步行</span>
+          <strong>{day.walking.estimate}</strong>
+          <small>{walkingMeta[day.walking.level]}</small>
+        </div>
+        <div class="glance-item">
+          <span class="glance-label">当日固定花费</span>
+          <strong class="numeric">{formatYuan(daySpend)}</strong>
+          <small>不含可选加项</small>
+        </div>
+        <div class="glance-item">
+          <span class="glance-label">需票或预约</span>
+          <strong class="numeric">{bookingCount} 项</strong>
+          <small>票证随身带</small>
+        </div>
+        <div class="glance-item">
+          <span class="glance-label">资料状态</span>
+          <StatusLabel status={day.status} date={checkedOn} />
+          <small>不是实时信息</small>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-grid page-grid--sidebar day-layout">
+      <div class="day-main">
+        <section aria-labelledby="timeline-title">
+          <div class="block-head">
+            <p class="eyebrow">按时间走</p>
+            <h2 id="timeline-title">当天安排</h2>
+          </div>
+          <ol class="timeline">
+            {day.schedule.map((item) => {
+              const attraction = item.attraction ? attractions.get(item.attraction) : undefined;
+              return (
+                <li class="timeline-item">
+                  <p class="timeline-time numeric">{item.time}</p>
+                  <div class="timeline-body">
+                    <div class="timeline-title-row">
+                      <h3>{item.title}</h3>
+                      {item.booking && <span class="tag tag--book">票 / 预约</span>}
+                    </div>
+                    <p>{item.detail}</p>
+                    {(item.transport || item.place) && (
+                      <p class="timeline-meta">
+                        {item.transport && <span>交通：{item.transport}</span>}
+                        {item.place && <span>地点：{item.place}</span>}
+                      </p>
+                    )}
+                    {attraction && item.attraction && (
+                      <a
+                        class="text-link timeline-link"
+                        href={withBase(`/attractions/${item.attraction}/`)}
+                      >
+                        看{attraction.name}的冬季说明
+                      </a>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        <section class="day-block" aria-labelledby="planb-title">
+          <div class="block-head">
+            <p class="eyebrow">计划变了也不慌</p>
+            <h2 id="planb-title">天气和延误备选</h2>
+          </div>
+          <dl class="planb-list">
+            {day.planB.map((item) => (
+              <div>
+                <dt>{item.when}</dt>
+                <dd>{item.action}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section class="day-block" aria-labelledby="prepare-title">
+          <div class="block-head">
+            <p class="eyebrow">前一晚收好</p>
+            <h2 id="prepare-title">今天要带的东西</h2>
+          </div>
+          <ul class="prepare-list">
+            {day.prepare.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="day-block day-notes">
+          <div class="block-head">
+            <p class="eyebrow">多知道一点</p>
+            <h2>为什么这样安排</h2>
+          </div>
+          <div class="prose">
+            <Content />
+          </div>
+        </section>
+
+        <SourceList ids={day.sources} />
+      </div>
+
+      <aside class="day-aside">
+        <section class="cost-box" aria-labelledby="day-cost-title">
+          <p class="eyebrow">今天花多少</p>
+          <h2 id="day-cost-title">固定支出</h2>
+          <ul class="cost-lines">
+            {dayItems.map((item) => (
+              <li>
+                <div class="cost-line-top">
+                  <span>{item.label}</span>
+                  <strong class="numeric">{formatYuan(item.amount)}</strong>
+                </div>
+                {item.status !== 'confirmed' && (
+                  <div class="cost-status">
+                    <StatusLabel status={item.status} />
+                  </div>
+                )}
+                {item.note && <p>{item.note}</p>}
+              </li>
+            ))}
+          </ul>
+          <div class="cost-total">
+            <span>合计</span>
+            <strong class="numeric">{formatYuan(daySpend)}</strong>
+          </div>
+          <a class="text-link cost-link" href={withBase('/budget/')}>
+            看全程预算
+          </a>
+        </section>
+
+        <nav class="day-switch" aria-label="切换日期">
+          <p class="eyebrow">七天目录</p>
+          <ol>
+            {allDays.map((item) => (
+              <li>
+                <a
+                  href={withBase(`/route/day-${item.data.day}/`)}
+                  aria-current={item.data.day === day.day ? 'page' : undefined}
+                  class:list={['switch-link', { active: item.data.day === day.day }]}
+                >
+                  <span class="numeric">D{item.data.day}</span>
+                  <span>{formatShortDate(item.data.date)}</span>
+                  <span class="switch-title">{item.data.title}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </aside>
+    </div>
+
+    <nav class="pager" aria-label="前后一天">
+      {previous ? (
+        <a class="pager-link" href={withBase(`/route/day-${previous.data.day}/`)}>
+          <span class="small muted">前一天</span>
+          <strong>
+            第 {previous.data.day} 天 · {previous.data.title}
+          </strong>
+        </a>
+      ) : (
+        <span />
+      )}
+      {next ? (
+        <a class="pager-link pager-link--next" href={withBase(`/route/day-${next.data.day}/`)}>
+          <span class="small muted">后一天</span>
+          <strong>
+            第 {next.data.day} 天 · {next.data.title}
+          </strong>
+        </a>
+      ) : (
+        <span />
+      )}
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .day-head h1 {
+    font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+    line-height: 1.2;
+  }
+
+  .glance {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    margin-top: 2rem;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+
+  .glance-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+    padding: 0.9rem 1rem;
+    background: var(--surface);
+  }
+
+  .glance-label {
+    color: var(--ink-muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+  }
+
+  .glance-item strong {
+    font-size: 1.08rem;
+    line-height: 1.45;
+  }
+
+  .glance-item small {
+    color: var(--ink-muted);
+    font-size: 0.75rem;
+  }
+
+  .day-main,
+  .day-aside {
+    min-width: 0;
+  }
+
+  .block-head {
+    margin-bottom: 1.25rem;
+  }
+
+  .block-head h2 {
+    margin-top: 0.25rem;
+    font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+  }
+
+  .timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 4.8rem minmax(0, 1fr);
+    gap: 0.9rem;
+    padding-block: 1.15rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .timeline-time {
+    padding-top: 0.12rem;
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .timeline-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+  }
+
+  .timeline-body h3 {
+    font-size: 1.08rem;
+  }
+
+  .timeline-body > p {
+    margin-top: 0.35rem;
+    line-height: 1.75;
+  }
+
+  .timeline-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.1rem;
+    color: var(--ink-muted);
+    font-size: 0.85rem;
+  }
+
+  .timeline-link {
+    margin-top: 0.4rem;
+    font-size: var(--text-sm);
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.08rem 0.4rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .tag--book {
+    border-color: var(--teal);
+    color: var(--teal);
+    background: var(--teal-soft);
+  }
+
+  .day-block {
+    margin-top: 2.8rem;
+  }
+
+  .planb-list {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .planb-list div {
+    display: grid;
+    grid-template-columns: minmax(8rem, 0.65fr) minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .planb-list dt {
+    color: var(--danger);
+    font-size: 0.9rem;
+    font-weight: 650;
+    line-height: 1.65;
+  }
+
+  .planb-list dd {
+    line-height: 1.7;
+  }
+
+  .prepare-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .prepare-list li {
+    padding: 0.4rem 0.7rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  .day-notes .prose {
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .day-aside {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .cost-box {
+    padding: 1.2rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+
+  .cost-box h2 {
+    margin-top: 0.2rem;
+    font-size: 1.35rem;
+  }
+
+  .cost-lines {
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cost-lines li {
+    padding-block: 0.65rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .cost-line-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .cost-line-top strong {
+    flex-shrink: 0;
+  }
+
+  .cost-status {
+    margin-top: 0.3rem;
+  }
+
+  .cost-lines p {
+    margin-top: 0.3rem;
+    color: var(--ink-muted);
+    font-size: 0.8rem;
+    line-height: 1.55;
+  }
+
+  .cost-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 0.25rem;
+    padding-top: 0.75rem;
+    border-top: 2px solid var(--ink);
+    font-weight: 650;
+  }
+
+  .cost-total strong {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+  }
+
+  .cost-link {
+    margin-top: 0.5rem;
+    font-size: var(--text-sm);
+  }
+
+  .day-switch {
+    padding: 1.2rem;
+    border: 1px solid var(--line);
+  }
+
+  .day-switch ol {
+    margin: 0.6rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .switch-link {
+    display: grid;
+    grid-template-columns: 1.8rem 2.8rem minmax(0, 1fr);
+    gap: 0.4rem;
+    align-items: baseline;
+    padding: 0.45rem 0.35rem;
+    color: var(--ink-muted);
+    font-size: 0.82rem;
+    text-decoration: none;
+    border-left: 2px solid transparent;
+  }
+
+  .switch-link:hover {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  .switch-link.active {
+    border-left-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .switch-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    margin-top: 2rem;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .pager-link {
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+    background: var(--surface);
+  }
+
+  .pager-link:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .pager-link--next {
+    text-align: right;
+  }
+
+  .pager-link strong {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  @media (min-width: 600px) {
+    .glance {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .pager {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .day-aside {
+      position: sticky;
+      top: 88px;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .timeline-item {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+
+    .planb-list div {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+  }
+
+  @media print {
+    .day-aside,
+    .pager {
+      display: none !important;
+    }
+
+    .glance {
+      margin-top: 1rem;
+    }
+
+    .timeline-item,
+    .planb-list div {
+      break-inside: avoid;
+    }
+
+    .timeline-link {
+      display: none;
+    }
+
+    .day-block,
+    .day-notes {
+      margin-top: 1.2rem;
+    }
+
+    .prepare-list li {
+      background: #fff;
+      break-inside: avoid;
+    }
+  }
+</style>

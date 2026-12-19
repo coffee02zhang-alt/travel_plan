@@ -1,0 +1,192 @@
+sources:
+  - id: ts-ticket
+    title: Mount Taishan Ticket Information
+    publisher: 泰山风景名胜区管理委员会
+    url: https://tsgw.taian.gov.cn/art/2025/4/7/art_366039_10321175.html
+    published: "2025-04-07"
+    accessed: "2026-12-19"
+    kind: official
+    note: 门票、优惠和专线车价格。2027 年票价还要复查。
+  - id: ts-fee-notice
+    title: 关于明确泰山景区门票价格的通知（鲁发改价格〔2023〕1035 号）
+    publisher: 山东省发展和改革委员会
+    url: https://sd.sdnews.com.cn/taian/xyxw/202401/t20240111_4339893.htm
+    published: "2023-12-28"
+    accessed: "2026-12-19"
+    kind: media
+    note: 经鲁网报道核对。115 元文件执行到 2026-12-31。
+  - id: ts-cable-winter
+    title: 泰山索道冬季运营时间
+    publisher: 山东泰山索道
+    url: https://www.tssd.com.cn/contents/20/1286.html
+    published: "2026-11-28"
+    accessed: "2026-12-19"
+    kind: official
+    note: 中天门索道 7:00–17:00，桃花源索道 7:30–16:30；恶劣天气暂停。
+  - id: ts-cable-price
+    title: 中天门索道票价和运营时间
+    publisher: 山东泰山索道
+    url: https://www.tssd.com.cn/contents/34/121.html
+    accessed: "2026-12-19"
+    kind: official
+    note: 单程 100 元；冬季 7:00–17:00。
+  - id: ts-closure
+    title: 泰山景区因寒潮雨雪冰冻暂停开放
+    publisher: 环球网（中华网转载）
+    url: https://news.china.com/socialgd/10000169/20261206/50008977.html
+    published: "2026-12-06"
+    accessed: "2026-12-19"
+    kind: media
+    note: 记录 2026-12-06 16:00 起暂停开放，说明冬季临时封山是现实风险。
+  - id: taian-food
+    title: 南京大学生来泰安“三日游”主题线路推荐
+    publisher: 泰安市文化和旅游局
+    url: https://whlyj.taian.gov.cn/art/2026/5/15/art_69781_10312469.html
+    published: "2026-05-15"
+    accessed: "2026-12-19"
+    kind: official
+    note: 泰山豆腐宴、三美汤、炒鸡、煎饼等官方美食名单。
+  - id: taian-climate
+    title: Tai'an climate and weather by month
+    publisher: Weather and Climate
+    url: https://weatherandclimate.com/china/taian
+    accessed: "2026-12-19"
+    kind: reference
+    note: 长期气候平均的二手整理，不是预报。
+  - id: lg-ticket
+    title: 刘公岛景区相关票价信息
+    publisher: 威海市旅游码头有限责任公司
+    url: https://qsyxxgk.weihai.gov.cn/art/2026/4/20/art_85585_2871057.html
+    published: "2026-04-20"
+    accessed: "2026-12-19"
+    kind: official
+    note: 成人 122 元，含 91 元门票和 31 元往返船票。
+  - id: lg-schedule
+    title: 关于刘公岛景区客船发船时间的问题
+    publisher: 威海市人民政府（文旅集团答复）
+    url: https://www.weihai.gov.cn/art/2025/12/9/art_59723_6002667.html
+    published: "2025-12-09"
+    accessed: "2026-12-19"
+    kind: official
+    note: 冬季进岛早班约 8:30–8:40，进岛末班 14:30，出岛末班 16:30。
+  - id: lg-notice
+    title: 请查收，威海—刘公岛最新航班信息
+    publisher: 刘公岛景区
+    url: https://www.liugongdao.com.cn/index.php?m=content&c=index&a=show&catid=9&typeid=8&id=6163
+    published: "2026-12-15"
+    accessed: "2026-12-19"
+    kind: official
+    note: 最新公告正文为图片，具体班次要在公众号核对。
+  - id: wh-winter
+    title: 冬游威海 情满山海：冬游威海六大主题线路发布
+    publisher: 威海市人民政府
+    url: https://www.weihai.gov.cn/art/2025/12/26/art_58820_6045045.html
+    published: "2025-12-26"
+    accessed: "2026-12-19"
+    kind: official
+    note: 冬季天鹅观赏点、成山头、温泉和威海“雪窝”描述。
+  - id: wh-swan-bus
+    title: 赴天鹅之约！荣成赏天鹅旅游专线自12月5日起开行
+    publisher: 央广网
+    url: https://www.cnr.cn/sd/zt/xdxhxrc/xdxhxrcgdxw/20261204/t20261204_527893068.shtml
+    published: "2026-12-04"
+    accessed: "2026-12-19"
+    kind: media
+    note: 荣成站 9:10 发车，烟墩角 15:40 返程，全程 10 元。
+  - id: wh-food
+    title: 环翠“美食腹地”地图来啦
+    publisher: 环翠文旅
+    url: https://iapp.whhccm.cn/share/YS0yMTMtNDMxOTg0MDE.html
+    published: "2026-04-12"
+    accessed: "2026-12-19"
+    kind: official
+    note: 菜品、店铺和街区推荐，店铺营业状态需复查。
+  - id: wh-ferry-schedule
+    title: 威海至大连航班信息
+    publisher: 山东威海港国际客运有限公司
+    url: https://qsyxxgk.weihai.gov.cn/art/2026/5/11/art_85585_3809407.html
+    accessed: "2026-12-19"
+    kind: official
+    note: 葫芦岛 10:00、生生2 21:30，均到大连港；只载货车的船不到大连港市区。
+  - id: wh-ferry-service
+    title: 威海市海大客运有限公司运营服务信息
+    publisher: 威海市海大客运有限公司
+    url: https://qsyxxgk.weihai.gov.cn/art/2026/4/21/art_85585_6299245.html
+    published: "2026-04-21"
+    accessed: "2026-12-19"
+    kind: official
+    note: 生生2轮 21:30 从威海港国际客运中心开航，到大连港国际邮轮中心。
+  - id: wh-ferry-price
+    title: “生生2”轮载运旅客过海付费价格表
+    publisher: 威海市海大客运有限公司
+    url: https://qsyxxgk.weihai.gov.cn/art/2026/4/21/art_85585_6298729.html
+    published: "2026-04-21"
+    accessed: "2026-12-19"
+    kind: official
+    note: 散座 220 元，五等 245 元，四等 255 元，三等 C 280 元。
+  - id: ln-msa
+    title: 寒潮大风来袭 大连海事启动Ⅳ级响应护航辽鲁航线水上安全
+    publisher: 辽宁海事局
+    url: https://www.ln.msa.gov.cn/c/2026-12-14/682995.shtml
+    published: "2026-12-14"
+    accessed: "2026-12-19"
+    kind: official
+    note: 2026-12-05 辽鲁省际客运航线因大风自 05:00 起陆续停航。
+  - id: dl-laohutan
+    title: 票价一览
+    publisher: 大连老虎滩海洋公园
+    url: https://www.laohutan.com.cn/channel.php?id=7
+    accessed: "2026-12-19"
+    kind: official
+    note: 淡季 11-01 至次年 04-09，成人 190 元，欢乐剧场淡季不开放。
+  - id: dl-winter
+    title: 大连发布冬季文旅产品
+    publisher: 大连市人民政府（大连日报）
+    url: https://www.dl.gov.cn/art/2026/11/13/art_1438_2543619.html
+    published: "2026-11-13"
+    accessed: "2026-12-19"
+    kind: official
+    note: 冬季海冰、温泉滑雪、海鲜季和美食活动。
+  - id: dl-food
+    title: 收藏打卡！一区一品，12道招牌鲜味等你来品尝
+    publisher: 大连市文化和旅游局
+    url: https://wlj.dl.gov.cn/art/2026/1/21/art_2062_2496407.html
+    published: "2026-01-21"
+    accessed: "2026-12-19"
+    kind: official
+    note: 冬季海鲜美食活动，菜品正文以图片展示。
+  - id: dl-fountain
+    title: 音乐喷泉，明年再见！
+    publisher: 大连市沙河口区人民政府
+    url: http://www.dlshk.gov.cn/web/shk/information/detail?id=f578985a4ffb4f03873a4ae88d662254
+    accessed: "2026-12-19"
+    kind: official
+    note: 东港音乐喷泉自 2026-10-19 起冬季停喷检修。
+  - id: dalian-climate
+    title: 大连市气候数据
+    publisher: 维基百科（引用中国气象局 1981–2010 年值）
+    url: https://zh.wikipedia.org/wiki/Template:%E5%A4%A7%E8%BF%9E%E5%B8%82%E6%B0%94%E5%80%99%E6%95%B0%E6%8D%AE
+    accessed: "2026-12-19"
+    kind: reference
+    note: 长期平均气温，仅用于准备衣物。
+  - id: wh-climate
+    title: 威海市气候数据
+    publisher: 维基百科（引用中国天气网 1971–2000 年值）
+    url: https://zh.wikipedia.org/wiki/Template:%E5%A8%81%E6%B5%B7%E5%B8%82%E6%B0%94%E5%80%99%E6%95%B0%E6%8D%AE
+    accessed: "2026-12-19"
+    kind: reference
+    note: 统计年代较早，仅用于估计冬季体感。
+  - id: mount-tai-climate
+    title: Mount Tai climate data
+    publisher: 维基百科（引用中国气象局 1991–2020 年值）
+    url: https://en.wikipedia.org/wiki/Mount_Tai
+    accessed: "2026-12-19"
+    kind: reference
+    note: 山顶 1 月平均低温约 −10℃，仅用于准备衣物。
+  - id: train-12306
+    title: 中国铁路 12306
+    publisher: 中国国家铁路集团
+    url: https://www.12306.cn/
+    accessed: "2026-12-19"
+    kind: official
+    note: 车次和票价按 2027 年 1 月具体日期查询。

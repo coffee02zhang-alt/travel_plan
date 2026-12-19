@@ -1,0 +1,192 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusLabel from '../../components/StatusLabel.astro';
+import SourceList from '../../components/SourceList.astro';
+import { latestAccessed } from '../../lib/content';
+import { decisionMeta } from '../../lib/status';
+import { withBase } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const attractions = await getCollection('attractions');
+  return attractions.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props {
+  entry: CollectionEntry<'attractions'>;
+}
+
+const { entry } = Astro.props;
+const attraction = entry.data;
+const { Content } = await render(entry);
+const city = (await getCollection('cities')).find((item) => item.id === attraction.city);
+const checkedOn = latestAccessed(attraction.sources);
+---
+
+<BaseLayout title={attraction.name} description={attraction.summary}>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href={withBase('/')}>首页</a>
+      <span aria-hidden="true">/</span>
+      <a href={withBase('/attractions/')}>景点</a>
+      <span aria-hidden="true">/</span>
+      <span>{attraction.name}</span>
+    </nav>
+
+    <header class="page-head">
+      <p class="eyebrow">
+        {city?.data.name ?? attraction.city} · {decisionMeta[attraction.decision].label}
+      </p>
+      <h1>{attraction.name}</h1>
+      <p class="lead">{attraction.summary}</p>
+      <div class="status-row">
+        <StatusLabel status={attraction.status} date={checkedOn} />
+        {attraction.decision === 'optional' && <span class="note-tag">不计入基础预算</span>}
+        {attraction.decision === 'skipped' && <span class="note-tag">这次不安排</span>}
+      </div>
+    </header>
+
+    <div class="page-grid page-grid--sidebar">
+      <div>
+        <dl class="facts">
+          <div>
+            <dt>需要时间</dt>
+            <dd>{attraction.duration}</dd>
+          </div>
+          <div>
+            <dt>步行强度</dt>
+            <dd>{attraction.walking}</dd>
+          </div>
+          <div>
+            <dt>费用</dt>
+            <dd>{attraction.cost}</dd>
+          </div>
+          <div>
+            <dt>冬季情况</dt>
+            <dd>{attraction.winter}</dd>
+          </div>
+          <div>
+            <dt>预约和票务</dt>
+            <dd>{attraction.booking}</dd>
+          </div>
+        </dl>
+
+        <div class="prose attraction-body">
+          <Content />
+        </div>
+
+        <SourceList ids={attraction.sources} />
+      </div>
+
+      <aside class="aside-links">
+        <p class="eyebrow">接着看</p>
+        {city && (
+          <a class="aside-link" href={withBase(`/cities/${city.id}/`)}>
+            <span>城市</span>
+            <strong>{city.data.name}</strong>
+          </a>
+        )}
+        <a class="aside-link" href={withBase('/attractions/')}>
+          <span>继续比较</span>
+          <strong>全部景点</strong>
+        </a>
+        <a class="aside-link" href={withBase('/route/')}>
+          <span>回到日程</span>
+          <strong>七天路线</strong>
+        </a>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head h1 {
+    font-size: clamp(2.4rem, 1.8rem + 2.5vw, 3.8rem);
+  }
+
+  .status-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .note-tag {
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+  }
+
+  .facts {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .facts div {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.8rem;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.92rem;
+    line-height: 1.65;
+  }
+
+  .facts dt {
+    color: var(--ink-muted);
+  }
+
+  .facts dd {
+    font-weight: 500;
+  }
+
+  .attraction-body {
+    margin-top: 2rem;
+  }
+
+  .aside-links {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+  }
+
+  .aside-link {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .aside-link:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .aside-link span {
+    color: var(--ink-muted);
+    font-size: 0.72rem;
+  }
+
+  .aside-link strong {
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 639px) {
+    .facts div {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+  }
+
+  @media print {
+    .aside-links {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,24 @@
+title: 泰山、海风，和一趟夜船
+shortTitle: 冬日行程手册
+startDate: "2027-01-23"
+endDate: "2027-01-29"
+travellers: 2
+budgetPerPerson: 2500
+currency: 元
+verifiedOn: "2026-12-19"
+indexable: false
+description: 泰安、威海、大连七天冬季行程：不夜爬，每天少于两万步，人均预算 2500 元。
+intro: 从泰山坐索道上下，到威海看冬天的天鹅，再坐一夜船去大连。不赶景点，把天气和船班放在第一位。
+route:
+  - taian
+  - weihai
+  - dalian
+risks:
+  - title: 泰山先看风，再看山
+    severity: warning
+    body: 索道遇大风、雨雪会停，山路结冰时景区会临时关闭。出发当天先查公告；上不去就改岱庙，不把登顶当成必须完成的任务。
+    link: /route/day-2/
+  - title: 夜船停航就要改计划
+    severity: warning
+    body: 威海到大连的海上航线遇到大风会全天停航。21:30 的船放在第 5 天晚上，停航时先问港口的次日安排，不要临时赶去别的城市。
+    link: /route/day-5/

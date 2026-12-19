@@ -1,0 +1,144 @@
+---
+import { getSourceMap } from '../lib/content';
+
+interface Props {
+  ids: string[];
+  heading?: string;
+  compact?: boolean;
+}
+
+const { ids, heading = '这一页的来源', compact = false } = Astro.props;
+const map = getSourceMap();
+
+const uniqueIds = [...new Set(ids)];
+const sources = uniqueIds.map((id) => {
+  const source = map.get(id);
+  if (!source) throw new Error(`找不到来源：${id}`);
+  return source;
+});
+---
+
+<section class:list={['sources', { 'sources--compact': compact }]} aria-labelledby="sources-title">
+  <h2 id="sources-title">{heading}</h2>
+  {sources.length === 0 ? (
+    <p class="empty">
+      这一页没有单列来源：内容属于行程建议、估算或尚未核实的线索。涉及价格和开放时间时，出发前请到官方渠道确认。
+    </p>
+  ) : (
+    <ol>
+      {sources.map((source, index) => (
+        <li>
+          <span class="num numeric" aria-hidden="true">
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          <div>
+            <a href={source.url} target="_blank" rel="noopener noreferrer">
+              {source.title}
+            </a>
+            <p class="meta">
+              {source.publisher}
+              {source.published ? ` · 发布于 ${source.published}` : ''} · 访问于 {source.accessed}
+            </p>
+            {source.note && <p class="note">{source.note}</p>}
+            <p class="url">{source.url}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  )}
+</section>
+
+<style>
+  .sources {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  h2 {
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  ol {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0.8rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 1.7rem minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: start;
+  }
+
+  .num {
+    padding-top: 0.16rem;
+    color: var(--line-strong);
+    font-size: 0.75rem;
+    font-weight: 650;
+  }
+
+  a {
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  .meta,
+  .note,
+  .url {
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+
+  .meta {
+    margin-top: 0.15rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .note {
+    margin-top: 0.15rem;
+  }
+
+  .url {
+    display: none;
+    margin-top: 0.2rem;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .empty {
+    margin-top: 0.6rem;
+    max-width: 42rem;
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  .sources--compact {
+    margin-top: 1.5rem;
+  }
+
+  @media print {
+    .sources {
+      break-inside: avoid;
+    }
+
+    a {
+      color: #111;
+      text-decoration: none;
+    }
+
+    .url {
+      display: block;
+    }
+  }
+</style>

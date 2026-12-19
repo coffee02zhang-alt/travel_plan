@@ -1,0 +1,107 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../lib/paths';
+
+const cities = (await getCollection('cities')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="三座城市"
+  description="泰安、威海、大连在这次冬季行程里各自怎么玩，以及为什么这样取舍。"
+>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href={withBase('/')}>首页</a>
+      <span aria-hidden="true">/</span>
+      <span>城市</span>
+    </nav>
+
+    <header class="page-head">
+      <p class="eyebrow">三座城市</p>
+      <h1>一座山，两段海</h1>
+      <p class="lead">
+        每个城市只保留这次真正会做的事。不去的景点也写清原因，天气变了才知道往哪改。
+      </p>
+    </header>
+
+    <div class="city-list">
+      {cities.map((city, index) => (
+        <article class="city-row">
+          <p class="city-index numeric" aria-hidden="true">
+            {String(index + 1).padStart(2, '0')}
+          </p>
+          <div>
+            <p class="eyebrow">{city.data.tagline}</p>
+            <h2>
+              <a href={withBase(`/cities/${city.id}/`)}>{city.data.name}</a>
+            </h2>
+            <p class="city-summary">{city.data.summary}</p>
+            <p class="small muted">{city.data.decision}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .city-list {
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .city-row {
+    display: grid;
+    grid-template-columns: 2.7rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1.6rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .city-index {
+    color: var(--line-strong);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  h2 {
+    margin-top: 0.2rem;
+    font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.6rem);
+  }
+
+  h2 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  h2 a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .city-summary {
+    margin-top: 0.6rem;
+    max-width: 46rem;
+    color: var(--ink-muted);
+    line-height: 1.75;
+  }
+
+  .city-row .muted {
+    margin-top: 0.65rem;
+    max-width: 46rem;
+  }
+
+  @media (min-width: 700px) {
+    .city-row {
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+      gap: 2rem;
+      padding-block: 2rem;
+    }
+
+    .city-index {
+      font-size: 2.3rem;
+    }
+  }
+</style>

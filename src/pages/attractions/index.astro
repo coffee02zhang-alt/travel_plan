@@ -1,0 +1,166 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { decisionMeta } from '../../lib/status';
+import { withBase } from '../../lib/paths';
+
+const attractions = (await getCollection('attractions')).sort((a, b) => {
+  const order = { included: 0, optional: 1, skipped: 2 };
+  return order[a.data.decision] - order[b.data.decision] || a.data.order - b.data.order;
+});
+const cities = await getCollection('cities');
+const cityNames = new Map(cities.map((city) => [city.id, city.data.name]));
+const groups = [
+  { key: 'included' as const, title: '这次去', note: '已经排进行程，按天气和体力执行。' },
+  { key: 'optional' as const, title: '可选', note: '天气、价格或体力变了才启用。' },
+  { key: 'skipped' as const, title: '这次不去', note: '不是不好，是七天装不下或预算不划算。' },
+];
+---
+
+<BaseLayout title="景点取舍" description="这次去、可选和这次不去的景点，以及每个选择的理由。">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href={withBase('/')}>首页</a>
+      <span aria-hidden="true">/</span>
+      <span>景点</span>
+    </nav>
+
+    <header class="page-head">
+      <p class="eyebrow">景点不是越多越好</p>
+      <h1>去哪些，为什么不去</h1>
+      <p class="lead">
+        每个条目都写了冬季情况、花费和所需时间。决定不去的也保留在这里，天气或预算变了可以随时改。
+      </p>
+    </header>
+
+    {groups.map((group) => {
+      const items = attractions.filter((item) => item.data.decision === group.key);
+      if (items.length === 0) return null;
+      return (
+        <section class="decision-group" aria-labelledby={`group-${group.key}`}>
+          <div class="group-head">
+            <h2 id={`group-${group.key}`}>{group.title}</h2>
+            <p class="small muted">{group.note}</p>
+          </div>
+          <div class="attraction-list">
+            {items.map((item) => (
+              <article class="attraction-row">
+                <div class="attraction-main">
+                  <p class="eyebrow">
+                    {cityNames.get(item.data.city)} · {decisionMeta[item.data.decision].label}
+                  </p>
+                  <h3>
+                    <a href={withBase(`/attractions/${item.id}/`)}>{item.data.name}</a>
+                  </h3>
+                  <p class="attraction-summary">{item.data.summary}</p>
+                </div>
+                <dl class="attraction-meta">
+                  <div>
+                    <dt>时间</dt>
+                    <dd>{item.data.duration}</dd>
+                  </div>
+                  <div>
+                    <dt>费用</dt>
+                    <dd>{item.data.cost}</dd>
+                  </div>
+                  <div>
+                    <dt>步行</dt>
+                    <dd>{item.data.walking}</dd>
+                  </div>
+                </dl>
+              </article>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+
+    <p class="source-note small muted">
+      每条景点页底部列有来源。标为“未核实”的价格或开放信息，出发前需要再查一次。
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .decision-group {
+    margin-bottom: 2.8rem;
+  }
+
+  .group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .group-head h2 {
+    font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);
+  }
+
+  .attraction-row {
+    display: grid;
+    gap: 1rem;
+    padding-block: 1.3rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .attraction-row h3 {
+    margin-top: 0.25rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  .attraction-row h3 a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .attraction-row h3 a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+
+  .attraction-summary {
+    margin-top: 0.4rem;
+    max-width: 44rem;
+    color: var(--ink-muted);
+    line-height: 1.7;
+  }
+
+  .attraction-meta {
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+  }
+
+  .attraction-meta div {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 0.4rem;
+  }
+
+  .attraction-meta dt {
+    color: var(--line-strong);
+  }
+
+  .attraction-meta dd {
+    color: var(--ink);
+  }
+
+  .source-note {
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 800px) {
+    .attraction-row {
+      grid-template-columns: minmax(0, 1.3fr) minmax(15rem, 0.7fr);
+      gap: 2.5rem;
+    }
+  }
+</style>

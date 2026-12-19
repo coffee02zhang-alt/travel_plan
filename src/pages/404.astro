@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/paths';
+---
+
+<BaseLayout title="没有这一页" noindex>
+  <div class="container container--narrow">
+    <header class="page-head">
+      <p class="eyebrow">404</p>
+      <h1>这一页不在手册里</h1>
+      <p class="lead">可能是日期写错了，或者内容已经挪了位置。回到路线目录重新找。</p>
+      <div class="button-row">
+        <a class="button" href={withBase('/route/')}>
+          看七天路线
+        </a>
+        <a class="button button--ghost" href={withBase('/')}>
+          回首页
+        </a>
+      </div>
+    </header>
+  </div>
+</BaseLayout>

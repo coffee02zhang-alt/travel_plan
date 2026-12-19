@@ -1,0 +1,254 @@
+capPerPerson: 2500
+items:
+  - id: stay-taian-1
+    label: 泰安住宿（第 1 晚）
+    category: 住宿
+    amount: 120
+    day: 1
+    kind: cost
+    status: estimate
+    note: 按双人间不超过 240 元、两人分摊估算。
+    sources: []
+  - id: food-1
+    label: 餐饮
+    category: 餐饮
+    amount: 60
+    day: 1
+    kind: cost
+    status: estimate
+    note: 每天按 60 元预留，不含景区内正餐。
+    sources: []
+  - id: local-1
+    label: 市内交通
+    category: 市内交通
+    amount: 20
+    day: 1
+    kind: cost
+    status: estimate
+    note: 火车站到山脚住宿的公交或打车分摊。
+    sources: []
+  - id: stay-taian-2
+    label: 泰安住宿（第 2 晚）
+    category: 住宿
+    amount: 120
+    day: 2
+    kind: cost
+    status: estimate
+    note: 仍住山脚一带，方便一早去天外村。
+    sources: []
+  - id: food-2
+    label: 餐饮
+    category: 餐饮
+    amount: 60
+    day: 2
+    kind: cost
+    status: estimate
+    note: 山上餐饮贵，自带午饭和水。
+    sources: []
+  - id: local-2
+    label: 市内交通
+    category: 市内交通
+    amount: 20
+    day: 2
+    kind: cost
+    status: estimate
+    note: 住宿到天外村往返打车分摊；景区专线车另计。
+    sources: []
+  - id: taishan
+    label: 泰山门票、专线车和索道
+    category: 门票
+    amount: 395
+    day: 2
+    kind: cost
+    status: confirmed
+    note: 门票 115 元，天外村专线车往返 80 元，中天门索道往返 200 元。2027 年门票价格还要复查。
+    sources: [ts-ticket, ts-cable-price]
+  - id: train-taian-weihai
+    label: 泰安到威海高铁
+    category: 城际交通
+    amount: 250
+    day: 3
+    kind: cost
+    status: estimate
+    note: 二等座按约 250 元预留，按实际购票价格调整。
+    sources: [train-12306]
+  - id: stay-weihai-1
+    label: 威海住宿（第 1 晚）
+    category: 住宿
+    amount: 120
+    day: 3
+    kind: cost
+    status: estimate
+    note: 住威海站或韩乐坊附近，方便去荣成和港口。
+    sources: []
+  - id: food-3
+    label: 餐饮
+    category: 餐饮
+    amount: 60
+    day: 3
+    kind: cost
+    status: estimate
+    note: 早餐在泰安吃，午饭在车上或威海解决。
+    sources: []
+  - id: local-3
+    label: 市内交通
+    category: 市内交通
+    amount: 20
+    day: 3
+    kind: cost
+    status: estimate
+    note: 两城火车站到住宿的公交和短途打车分摊。
+    sources: []
+  - id: stay-weihai-2
+    label: 威海住宿（第 2 晚）
+    category: 住宿
+    amount: 120
+    day: 4
+    kind: cost
+    status: estimate
+    note: 同一家酒店连住，省去搬行李。
+    sources: []
+  - id: food-4
+    label: 餐饮
+    category: 餐饮
+    amount: 60
+    day: 4
+    kind: cost
+    status: estimate
+    note: 荣成看天鹅当天，午饭简单解决。
+    sources: []
+  - id: train-rongcheng
+    label: 威海到荣成往返城际
+    category: 城际交通
+    amount: 50
+    day: 4
+    kind: cost
+    status: estimate
+    note: 按二等座往返估算，班次和票价以 12306 为准。
+    sources: [train-12306]
+  - id: local-4
+    label: 市内交通
+    category: 市内交通
+    amount: 10
+    day: 4
+    kind: cost
+    status: estimate
+    note: 住宿到威海站、荣成站回酒店的短途公交分摊。
+    sources: []
+  - id: swan-bus
+    label: 荣成赏天鹅专线
+    category: 门票
+    amount: 10
+    day: 4
+    kind: cost
+    status: confirmed
+    note: 荣成站到烟墩角往返一票制，2026 年价格。
+    sources: [wh-swan-bus]
+  - id: liugongdao
+    label: 刘公岛门票含往返船票
+    category: 门票
+    amount: 122
+    day: 5
+    kind: cost
+    status: confirmed
+    note: 成人票 91 元门票加 31 元往返船票。遇大风停航可退票。
+    sources: [lg-ticket]
+  - id: ferry
+    label: 威海到大连夜船（四等）
+    category: 城际交通
+    amount: 255
+    day: 5
+    kind: cost
+    status: confirmed
+    note: 生生2轮 21:30 开航，四等舱 255 元。票价以购票时为准。
+    sources: [wh-ferry-price, wh-ferry-service]
+  - id: food-5
+    label: 餐饮
+    category: 餐饮
+    amount: 60
+    day: 5
+    kind: cost
+    status: estimate
+    note: 晚饭在候船前解决，船上不另点餐。
+    sources: []
+  - id: local-5
+    label: 市内交通
+    category: 市内交通
+    amount: 20
+    day: 5
+    kind: cost
+    status: estimate
+    note: 刘公岛码头和威海港之间往返打车分摊。
+    sources: []
+  - id: stay-dalian
+    label: 大连住宿（1 晚）
+    category: 住宿
+    amount: 120
+    day: 6
+    kind: cost
+    status: estimate
+    note: 中山广场或青泥洼桥附近，双人间按 240 元上限。
+    sources: []
+  - id: food-6
+    label: 餐饮
+    category: 餐饮
+    amount: 60
+    day: 6
+    kind: cost
+    status: estimate
+    note: 下船后的早饭和市区正餐。
+    sources: []
+  - id: local-6
+    label: 市内交通
+    category: 市内交通
+    amount: 20
+    day: 6
+    kind: cost
+    status: estimate
+    note: 大连港到住宿、海洋馆往返的地铁和打车分摊。
+    sources: []
+  - id: aquarium
+    label: 室内海洋馆
+    category: 门票
+    amount: 220
+    day: 6
+    kind: cost
+    status: unconfirmed
+    note: 圣亚或老虎滩二选一，按较高票价 220 元预留；圣亚官方价还要核实。
+    sources: [dl-laohutan]
+  - id: food-7
+    label: 餐饮
+    category: 餐饮
+    amount: 60
+    day: 7
+    kind: cost
+    status: estimate
+    note: 返程当天早饭和午饭。
+    sources: []
+  - id: local-7
+    label: 市内交通
+    category: 市内交通
+    amount: 10
+    day: 7
+    kind: cost
+    status: estimate
+    note: 市区短途公交地铁。
+    sources: []
+  - id: reserve
+    label: 机动金
+    category: 机动
+    amount: 58
+    day: null
+    kind: buffer
+    status: estimate
+    note: 用来吸收票价、房价的小幅变化。不够再付一晚房费。
+    sources: []
+  - id: optional-ferry-upgrade
+    label: 夜船升到三等 C
+    category: 可选加项
+    amount: 25
+    day: 5
+    kind: optional
+    status: confirmed
+    note: 四等 255 元改三等 C 280 元的差价，不计入上面的合计。
+    sources: [wh-ferry-price]
