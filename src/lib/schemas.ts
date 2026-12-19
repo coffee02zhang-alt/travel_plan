@@ -4,7 +4,7 @@ export const citySlugs = ['taian', 'weihai', 'dalian'] as const;
 export const citySchema = z.enum(citySlugs);
 
 export const statusSchema = z.enum(['confirmed', 'reference', 'unconfirmed']);
-export const priceStatusSchema = z.enum(['confirmed', 'estimate', 'unconfirmed']);
+export const priceStatusSchema = z.enum(['confirmed', 'reference', 'estimate', 'unconfirmed']);
 export const severitySchema = z.enum(['warning', 'note']);
 
 const dateString = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '日期必须是 YYYY-MM-DD');
@@ -30,6 +30,10 @@ export const tripSchema = z.object({
   startDate: dateString,
   endDate: dateString,
   travellers: z.number().int().min(2),
+  nights: z.object({
+    hotel: z.number().int().nonnegative(),
+    ship: z.number().int().nonnegative(),
+  }),
   budgetPerPerson: z.number().int().positive(),
   currency: z.string().min(1),
   verifiedOn: dateString,

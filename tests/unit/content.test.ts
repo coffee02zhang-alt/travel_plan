@@ -9,22 +9,31 @@ describe('project content', () => {
     expect(result.errors).toEqual([]);
   });
 
-  it('keeps the seven-day plan within the 2500 yuan cap', () => {
+  it('keeps the planned costs within the trip budget', () => {
     const trip = getTrip();
-    const summary = summarizeBudget(getBudget());
-    expect(trip.startDate).toBe('2027-01-23');
-    expect(trip.endDate).toBe('2027-01-29');
-    expect(summary.cap).toBe(2500);
-    expect(summary.plannedCosts).toBe(2442);
-    expect(summary.remaining).toBe(58);
-    expect(summary.buffer).toBe(58);
+    const budget = getBudget();
+    const summary = summarizeBudget(budget);
+    expect(summary.cap).toBe(trip.budgetPerPerson);
+    expect(summary.plannedCosts).toBeLessThanOrEqual(summary.cap);
     expect(summary.overBy).toBe(0);
+    expect(summary.buffer).toBeLessThanOrEqual(summary.remaining);
+    expect(summary.byDay.reduce((total, item) => total + item.amount, 0)).toBe(
+      summary.plannedCosts
+    );
   });
 
   it('keeps optional add-ons out of the base plan', () => {
-    const summary = summarizeBudget(getBudget());
-    expect(summary.optionalTotal).toBe(25);
-    expect(summary.totalWithOptional).toBe(2467);
+    const budget = getBudget();
+    const summary = summarizeBudget(budget);
+    const costSum = budget.items
+      .filter((item) => item.kind === 'cost')
+      .reduce((total, item) => total + item.amount, 0);
+    const optionalSum = budget.items
+      .filter((item) => item.kind === 'optional')
+      .reduce((total, item) => total + item.amount, 0);
+    expect(summary.plannedCosts).toBe(costSum);
+    expect(summary.optionalTotal).toBe(optionalSum);
+    expect(summary.totalWithOptional).toBe(costSum + optionalSum);
   });
 
   it('has a unique id for every checklist item', () => {

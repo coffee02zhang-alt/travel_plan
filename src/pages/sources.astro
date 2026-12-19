@@ -5,6 +5,10 @@ import { getBudget, getSources } from '../lib/content';
 import { withBase } from '../lib/paths';
 
 const sources = getSources();
+const lastChecked = sources
+  .map((source) => source.accessed)
+  .sort()
+  .at(-1);
 const days = await getCollection('days');
 const cities = await getCollection('cities');
 const attractions = await getCollection('attractions');
@@ -17,7 +21,9 @@ const usage = new Map<string, Usage[]>();
 const addUsage = (ids: string[], item: Usage) => {
   for (const id of new Set(ids)) {
     const list = usage.get(id) ?? [];
-    list.push(item);
+    if (!list.some((existing) => existing.href === item.href && existing.label === item.label)) {
+      list.push(item);
+    }
     usage.set(id, list);
   }
 };
@@ -27,8 +33,18 @@ for (const entry of days)
     label: `第 ${entry.data.day} 天`,
     href: withBase(`/route/day-${entry.data.day}/`),
   });
-for (const entry of cities)
-  addUsage(entry.data.sources, { label: entry.data.name, href: withBase(`/cities/${entry.id}/`) });
+for (const entry of cities) {
+  const included = attractions
+    .filter((item) => item.data.city === entry.id && item.data.decision === 'included')
+    .flatMap((item) => item.data.sources);
+  const cityDays = days
+    .filter((day) => day.data.city === entry.id)
+    .flatMap((day) => day.data.sources);
+  addUsage([...entry.data.sources, ...included, ...cityDays], {
+    label: entry.data.name,
+    href: withBase(`/cities/${entry.id}/`),
+  });
+}
 for (const entry of attractions)
   addUsage(entry.data.sources, {
     label: entry.data.name,
@@ -38,8 +54,10 @@ for (const entry of food)
   addUsage(entry.data.sources, { label: entry.data.name, href: withBase('/food/') });
 for (const entry of guides)
   addUsage(entry.data.sources, { label: entry.data.title, href: withBase(`/guides/${entry.id}/`) });
-for (const item of budget.items)
-  addUsage(item.sources, { label: '预算', href: withBase('/budget/') });
+addUsage(
+  budget.items.flatMap((item) => item.sources),
+  { label: '预算', href: withBase('/budget/') }
+);
 
 const kindLabel = {
   official: '官方',
@@ -63,7 +81,7 @@ const kindLabel = {
       <p class="eyebrow">可以往回查</p>
       <h1>每个数字，都有出处</h1>
       <p class="lead">
-        全部来源在 2026-12-19
+        全部来源在 {lastChecked}{' '}
         打开核对。官方页面优先；往年规则和二手气候资料只作参考。出行前请重新查看对应的官方公告。
       </p>
     </header>
@@ -126,7 +144,7 @@ const kindLabel = {
   }
 
   .source-num {
-    color: var(--line-strong);
+    color: var(--ink-muted);
     font-size: 0.8rem;
     font-weight: 650;
     padding-top: 0.2rem;

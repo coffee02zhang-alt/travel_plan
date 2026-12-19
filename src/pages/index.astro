@@ -57,12 +57,13 @@ const cityNames = trip.route.map((slug) => cityBySlug.get(slug)?.name ?? slug);
         <dl class="hero-stats">
           <div>
             <dt>天</dt>
-            <dd class="numeric">7</dd>
+            <dd class="numeric">{days.length}</dd>
           </div>
           <div>
             <dt>晚</dt>
             <dd>
-              <span class="numeric">5</span> 酒店 + <span class="numeric">1</span> 船
+              <span class="numeric">{trip.nights.hotel}</span> 酒店 +{' '}
+              <span class="numeric">{trip.nights.ship}</span> 船
             </dd>
           </div>
           <div>
@@ -145,7 +146,9 @@ const cityNames = trip.route.map((slug) => cityBySlug.get(slug)?.name ?? slug);
     <div class="container budget-grid">
       <div>
         <p class="eyebrow">钱先算清楚</p>
-        <h2 id="budget-title">每人 2500 元，计划花 {formatYuan(summary.plannedCosts)}</h2>
+        <h2 id="budget-title">
+          每人 {formatYuan(summary.cap)}，计划花 {formatYuan(summary.plannedCosts)}
+        </h2>
         <p class="lead budget-lead">
           从泰安开始算到离开大连，不含去泰安和从大连回家的路费。两人合住分摊房费，夜船选四等。
         </p>

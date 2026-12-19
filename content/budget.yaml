@@ -60,7 +60,7 @@ items:
     amount: 395
     day: 2
     kind: cost
-    status: confirmed
+    status: reference
     note: 门票 115 元，天外村专线车往返 80 元，中天门索道往返 200 元。2027 年门票价格还要复查。
     sources: [ts-ticket, ts-cable-price]
   - id: train-taian-weihai

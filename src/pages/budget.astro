@@ -3,12 +3,22 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import StatusLabel from '../components/StatusLabel.astro';
 import SourceList from '../components/SourceList.astro';
-import { getBudget } from '../lib/content';
+import { getBudget, getTrip } from '../lib/content';
 import { summarizeBudget, formatYuan } from '../lib/budget';
 import { formatShortDate } from '../lib/dates';
 import { withBase } from '../lib/paths';
 
 const budget = getBudget();
+const trip = getTrip();
+const hotelItems = budget.items.filter((item) => item.kind === 'cost' && item.category === '住宿');
+const roomPerNight = hotelItems.length
+  ? Math.round(
+      (hotelItems.reduce((total, item) => total + item.amount, 0) / hotelItems.length) *
+        trip.travellers
+    )
+  : 0;
+const foodPerDay =
+  budget.items.find((item) => item.kind === 'cost' && item.category === '餐饮')?.amount ?? 0;
 const summary = summarizeBudget(budget);
 const days = (await getCollection('days')).sort((a, b) => a.data.day - b.data.day);
 const dayByNumber = new Map(days.map((day) => [day.data.day, day.data]));
@@ -180,10 +190,7 @@ const remainingPct = Math.max(0, Math.min(100, (summary.buffer / summary.cap) * 
                         <span>{item.label}</span>
                         <strong class="numeric">{formatYuan(item.amount)}</strong>
                       </div>
-                      <p class="line-meta">
-                        {item.category}
-                        {item.status !== 'confirmed' ? ' · 估算或待核实' : ''}
-                      </p>
+                      <p class="line-meta">{item.category}</p>
                       {item.note && <p class="line-note">{item.note}</p>}
                       {item.status !== 'confirmed' && <StatusLabel status={item.status} />}
                     </li>
@@ -241,7 +248,7 @@ const remainingPct = Math.max(0, Math.min(100, (summary.buffer / summary.cap) * 
         <div class="aside-box">
           <p class="eyebrow">最容易超的地方</p>
           <p>
-            房价超过 240 元/间/晚、餐饮超过 60
+            房价超过 {roomPerNight} 元/间/晚、餐饮超过 {foodPerDay}{' '}
             元/人/天，或者船停航多住一晚，都会突破上限。机动金只有 {formatYuan(summary.buffer)}。
           </p>
         </div>

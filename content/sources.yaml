@@ -8,8 +8,8 @@ sources:
     kind: official
     note: 门票、优惠和专线车价格。2027 年票价还要复查。
   - id: ts-fee-notice
-    title: 关于明确泰山景区门票价格的通知（鲁发改价格〔2023〕1035 号）
-    publisher: 山东省发展和改革委员会
+    title: 关于明确泰山景区门票价格的通知（鲁网转载）
+    publisher: 鲁网（转载山东省发展和改革委员会通知）
     url: https://sd.sdnews.com.cn/taian/xyxw/202401/t20240111_4339893.htm
     published: "2023-12-28"
     accessed: "2026-12-19"
@@ -183,6 +183,14 @@ sources:
     accessed: "2026-12-19"
     kind: reference
     note: 山顶 1 月平均低温约 −10℃，仅用于准备衣物。
+  - id: dl-xinghai
+    title: 大连通报星海广场旅拍经营纠纷：成立工作专班，督导整改
+    publisher: 新浪新闻（大连市文化和旅游局通报）
+    url: https://news.sina.com.cn/s/2026-04-15/doc-inhupzph3556151.shtml
+    published: "2026-04-15"
+    accessed: "2026-12-19"
+    kind: media
+    note: 官方通报明确星海广场“为市属国有公共开放空间，全天免费开放”。
   - id: train-12306
     title: 中国铁路 12306
     publisher: 中国国家铁路集团

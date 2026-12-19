@@ -3,9 +3,12 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import StatusLabel from '../../components/StatusLabel.astro';
 import SourceList from '../../components/SourceList.astro';
-import { latestAccessed } from '../../lib/content';
+import { getBudget, getTrip, latestAccessed } from '../../lib/content';
 import { withBase } from '../../lib/paths';
 
+const trip = getTrip();
+const foodBudget =
+  getBudget().items.find((item) => item.kind === 'cost' && item.category === '餐饮')?.amount ?? 0;
 const cities = (await getCollection('cities')).sort((a, b) => a.data.order - b.data.order);
 const food = await getCollection('food');
 const order = new Map(cities.map((city, index) => [city.id, index]));
@@ -24,7 +27,7 @@ const fitLabels = {
 
 <BaseLayout
   title="美食与预算"
-  description="泰安、威海、大连冬天吃什么，哪些适合人均 2500 元的预算。"
+  description={`泰安、威海、大连冬天吃什么，哪些适合人均 ${trip.budgetPerPerson} 元的预算。`}
 >
   <div class="container">
     <nav class="breadcrumb" aria-label="面包屑">
@@ -34,7 +37,7 @@ const fitLabels = {
     </nav>
 
     <header class="page-head">
-      <p class="eyebrow">吃本地味，也守住每天 60 元</p>
+      <p class="eyebrow">吃本地味，也守住每天 {foodBudget} 元</p>
       <h1>每城几样，点得刚好</h1>
       <p class="lead">
         不追“必吃榜”。选本地人常吃、两个人好点份量的东西，海鲜先问清计价方式。价格是点单时的经验提示，不是商家报价。

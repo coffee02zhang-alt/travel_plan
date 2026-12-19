@@ -146,9 +146,11 @@ export function validateContent(): ValidationResult {
   if (sources) {
     for (const id of duplicateIds(sources.map((source) => source.id)))
       errors.push(`sources.yaml 有重复 id：${id}`);
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(
+      new Date()
+    );
     for (const source of sources) {
-      if (source.accessed > new Date().toISOString().slice(0, 10))
-        errors.push(`来源 ${source.id} 的访问日期在未来`);
+      if (source.accessed > today) errors.push(`来源 ${source.id} 的访问日期在未来`);
     }
   }
 

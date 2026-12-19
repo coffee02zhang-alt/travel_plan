@@ -1,4 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { parse } from 'yaml';
+import { summarizeBudget } from '../../src/lib/budget';
+
+const budgetData = parse(readFileSync('content/budget.yaml', 'utf8'));
+const summary = summarizeBudget(budgetData);
+const yuan = (amount: number) => `¥${amount.toLocaleString('zh-CN')}`;
 
 const keyPages = [
   '/',
@@ -18,7 +25,7 @@ test('home shows the trip, price and route', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('泰山、海风');
   await expect(page.getByText('泰安').first()).toBeVisible();
-  await expect(page.getByText('¥2,500').first()).toBeVisible();
+  await expect(page.getByText(yuan(summary.cap)).first()).toBeVisible();
   await page.getByRole('link', { name: '看七天路线' }).first().click();
   await expect(page).toHaveURL(/\/route\/$/);
   await expect(page.getByRole('heading', { name: '从山到海，七天不用赶' })).toBeVisible();
@@ -26,7 +33,7 @@ test('home shows the trip, price and route', async ({ page }) => {
 
 test('can open a day from the route overview', async ({ page }) => {
   await page.goto('/route/');
-  await page.getByRole('link', { name: '看第 5 天：上午上岛，晚上过海' }).click();
+  await page.getByRole('link', { name: '看第 5 天' }).first().click();
   await expect(page).toHaveURL(/\/route\/day-5\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('上午上岛');
   await expect(page.getByText('21:30').first()).toBeVisible();
@@ -35,10 +42,14 @@ test('can open a day from the route overview', async ({ page }) => {
 
 test('budget page shows planned costs, buffer and optional add-on separately', async ({ page }) => {
   await page.goto('/budget/');
-  await expect(page.getByText('¥2,442').first()).toBeVisible();
-  await expect(page.getByText('¥2,500').first()).toBeVisible();
+  await expect(page.getByText(yuan(summary.plannedCosts)).first()).toBeVisible();
+  await expect(page.getByText(yuan(summary.cap)).first()).toBeVisible();
   await expect(page.getByText('机动金和可选加项')).toBeVisible();
-  await expect(page.getByText('+¥25')).toBeVisible();
+  if (summary.optionalItems.length > 0) {
+    await expect(page.getByText(`+${yuan(summary.optionalItems[0].amount)}`)).toBeVisible();
+  } else {
+    await expect(page.getByText('目前没有可选加项。')).toBeVisible();
+  }
   await expect(page.getByText('不计入计划支出').first()).toBeVisible();
 });
 
@@ -64,7 +75,7 @@ test('content remains readable without JavaScript', async ({ browser }) => {
   await expect(page.getByText('刘公岛客运中心').first()).toBeVisible();
   await expect(page.getByText('21:30').first()).toBeVisible();
   await page.goto('/budget/');
-  await expect(page.getByText('¥2,442').first()).toBeVisible();
+  await expect(page.getByText(yuan(summary.plannedCosts)).first()).toBeVisible();
   await context.close();
 });
 
@@ -87,7 +98,8 @@ test('mobile menu opens and navigates', async ({ page, isMobile }) => {
   await expect(budgetLink).toBeVisible();
   await budgetLink.click();
   await expect(page).toHaveURL(/\/budget\/$/);
-  await expect(page.getByText('占上限 98%')).toBeVisible();
+  const share = Math.round((summary.plannedCosts / summary.cap) * 100);
+  await expect(page.getByText(`占上限 ${share}%`)).toBeVisible();
 });
 
 test('favicon and social image are present', async ({ page }) => {

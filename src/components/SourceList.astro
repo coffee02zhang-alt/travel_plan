@@ -79,7 +79,7 @@ const sources = uniqueIds.map((id) => {
 
   .num {
     padding-top: 0.16rem;
-    color: var(--line-strong);
+    color: var(--ink-muted);
     font-size: 0.75rem;
     font-weight: 650;
   }
@@ -129,16 +129,33 @@ const sources = uniqueIds.map((id) => {
 
   @media print {
     .sources {
+      margin-top: 1rem;
+      padding-top: 0.6rem;
+      break-inside: auto;
+    }
+
+    li {
+      margin-bottom: 0.3rem;
       break-inside: avoid;
     }
 
     a {
       color: #111;
+      font-size: 9pt;
       text-decoration: none;
+    }
+
+    .meta {
+      font-size: 8pt;
+    }
+
+    .note {
+      display: none;
     }
 
     .url {
       display: block;
+      font-size: 7.5pt;
     }
   }
 </style>

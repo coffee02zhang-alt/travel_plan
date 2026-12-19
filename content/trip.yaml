@@ -3,6 +3,9 @@ shortTitle: 冬日行程手册
 startDate: "2027-01-23"
 endDate: "2027-01-29"
 travellers: 2
+nights:
+  hotel: 5
+  ship: 1
 budgetPerPerson: 2500
 currency: 元
 verifiedOn: "2026-12-19"

@@ -28,18 +28,21 @@ let budgetCache: Budget | undefined;
 let sourcesCache: Source[] | undefined;
 let checklistCache: Checklist | undefined;
 
+const cacheEnabled = import.meta.env.PROD;
+
 export function getTrip(): Trip {
-  if (!tripCache) tripCache = tripSchema.parse(loadYaml('content/trip.yaml'));
+  if (!cacheEnabled || !tripCache) tripCache = tripSchema.parse(loadYaml('content/trip.yaml'));
   return tripCache;
 }
 
 export function getBudget(): Budget {
-  if (!budgetCache) budgetCache = budgetSchema.parse(loadYaml('content/budget.yaml'));
+  if (!cacheEnabled || !budgetCache)
+    budgetCache = budgetSchema.parse(loadYaml('content/budget.yaml'));
   return budgetCache;
 }
 
 export function getSources(): Source[] {
-  if (!sourcesCache) {
+  if (!cacheEnabled || !sourcesCache) {
     sourcesCache = sourcesFileSchema.parse(loadYaml('content/sources.yaml')).sources;
   }
   return sourcesCache;
@@ -50,7 +53,7 @@ export function getSourceMap(): Map<string, Source> {
 }
 
 export function getChecklist(): Checklist {
-  if (!checklistCache) {
+  if (!cacheEnabled || !checklistCache) {
     checklistCache = checklistSchema.parse(loadYaml('content/checklist.yaml'));
   }
   return checklistCache;

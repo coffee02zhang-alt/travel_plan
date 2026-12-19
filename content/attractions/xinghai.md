@@ -10,7 +10,7 @@ cost: 免费
 winter: 海边风大，体感比市区低；雪后地面可能湿滑。广场音乐喷泉冬季停演。
 booking: 无需预约。
 status: reference
-sources: [dl-fountain, dalian-climate]
+sources: [dl-xinghai, dl-fountain, dalian-climate]
 ---
 
 星海广场适合作为离开大连前的最后一站：免费、地铁可达、不用赶时间。但冬天它不是一个能久站的地方，帽子手套戴好，觉得冷就回。
