@@ -321,4 +321,50 @@ const total = checklist.groups.reduce((count, group) => count + group.items.leng
       content: '';
     }
   }
+
+  .checklist-bar {
+    padding: 0.55rem 0.6rem 0.55rem 1.1rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 62%);
+  }
+
+  .reset {
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--night);
+    color: var(--cream);
+    padding: 0.45rem 1rem;
+  }
+
+  .reset:hover {
+    border: 0;
+    background: var(--night-soft);
+  }
+
+  .group-head {
+    border-bottom-color: rgb(23 42 54 / 14%);
+  }
+
+  li {
+    border-bottom-color: rgb(23 42 54 / 9%);
+  }
+
+  .check-item {
+    padding: 1rem 0.6rem;
+    border-radius: 20px;
+  }
+
+  .check-item:hover {
+    background: rgb(255 255 255 / 48%);
+  }
+
+  .box {
+    border-radius: 50%;
+  }
+
+  .check-item.done .check-text {
+    text-decoration: none;
+    color: var(--ink-muted);
+  }
 </style>

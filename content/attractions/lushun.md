@@ -9,6 +9,12 @@ walking: 视场馆而定，景点之间需要多次打车
 cost: 交通和多个场馆门票另计，未纳入预算
 winter: 在海边，风大；部分场馆冬季开放时间可能调整。
 booking: 不同场馆规则不同，这次不安排。
+image:
+  src: /images/attractions/lushun.jpg
+  alt: 从高处俯瞰旅顺城区和远山
+  credit: 摄影：CEphoto, Uwe Aranas
+  license: CC BY-SA 4.0
+  sourceUrl: https://commons.wikimedia.org/wiki/File:L%C3%BCshunkou_Liaoning_China_City-view-02.jpg
 status: unconfirmed
 sources: []
 ---

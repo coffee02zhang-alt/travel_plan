@@ -7,6 +7,11 @@ budgetFit: careful
 order: 3
 summary: 海胆入馅，鲜味足，是冬季海鲜里比较有代表性的一种。
 note: 和普通水饺搭配点，别两样都点大份。
+image:
+  src: /images/food/dalian-sea-urchin-dumplings.svg
+  alt: 带橙黄色馅心的海胆饺子插画
+  credit: 本站原创插画
+  license: 原创插画
 status: confirmed
 sources: [dl-food]
 ---

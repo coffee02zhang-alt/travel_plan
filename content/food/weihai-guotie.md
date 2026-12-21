@@ -7,6 +7,11 @@ budgetFit: fits
 order: 3
 summary: 底部煎得焦脆，里面是海鲜和韭菜一类的馅。
 note: 官方地图推荐过康平锅贴馆、明凤锅贴，分店营业时间要现查。
+image:
+  src: /images/food/weihai-guotie.svg
+  alt: 平底锅里的海鲜锅贴插画
+  credit: 本站原创插画
+  license: 原创插画
 status: confirmed
 sources: [wh-food]
 ---

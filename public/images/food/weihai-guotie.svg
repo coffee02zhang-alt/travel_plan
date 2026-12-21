@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="t d">
+  <title id="t">海鲜锅贴插画</title><desc id="d">平底锅里排着金黄的锅贴，底部焦脆，上面撒着芝麻和葱花。</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7ead8"/><stop offset="1" stop-color="#e4c2a3"/></linearGradient><radialGradient id="pan" cx=".45" cy=".4" r=".65"><stop stop-color="#4c4b49"/><stop offset="1" stop-color="#292c2c"/></radialGradient></defs>
+  <rect width="800" height="600" fill="url(#bg)"/><circle cx="120" cy="130" r="100" fill="#fff" opacity=".3"/>
+  <ellipse cx="420" cy="335" rx="280" ry="205" fill="url(#pan)"/><ellipse cx="420" cy="335" rx="235" ry="160" fill="#33393a" stroke="#65625d" stroke-width="6"/>
+  <g stroke="#bd7c35" stroke-width="10" stroke-linecap="round"><path d="M255 405h330"/></g>
+  <g fill="#f5d38d" stroke="#d39a4d" stroke-width="3">
+    <path d="M210 325c18-62 68-80 102-44 22 24 22 66 0 92-32 8-78 2-102-48Z"/><path d="M300 285c18-60 68-78 100-42 22 24 22 64 0 90-32 8-76 2-100-48Z"/><path d="M390 270c18-60 68-78 100-42 22 24 22 64 0 90-32 8-76 2-100-48Z"/><path d="M480 290c18-58 66-76 98-40 22 24 20 62 0 88-30 8-74 2-98-48Z"/><path d="M558 328c18-56 64-74 96-38 20 22 18 60 0 84-30 8-72 2-96-46Z"/>
+  </g>
+  <g fill="#fff2c8" opacity=".8"><ellipse cx="270" cy="306" rx="5" ry="3"/><ellipse cx="356" cy="266" rx="5" ry="3"/><ellipse cx="446" cy="252" rx="5" ry="3"/><ellipse cx="536" cy="272" rx="5" ry="3"/><ellipse cx="610" cy="310" rx="5" ry="3"/><ellipse cx="320" cy="352" rx="5" ry="3"/><ellipse cx="480" cy="338" rx="5" ry="3"/></g>
+  <g fill="#6ca366"><circle cx="310" cy="310" r="5"/><circle cx="422" cy="286" r="6"/><circle cx="520" cy="304" r="5"/><circle cx="368" cy="346" r="4"/></g>
+</svg>

@@ -9,6 +9,12 @@ walking: 景区内步行和接驳较多
 cost: 门票、交通和可能的小火车另计，未纳入预算
 winter: 海边风大，部分室外项目可能关闭。
 booking: 这次不安排。
+image:
+  src: /images/attractions/jinshitan.jpg
+  alt: 金石滩的海崖、礁石和蓝色海水
+  credit: 摄影：信之洋
+  license: CC BY-SA 3.0
+  sourceUrl: https://commons.wikimedia.org/wiki/File:Dalian_Jinshitan_Coastal_Geopark.jpg
 status: unconfirmed
 sources: []
 ---

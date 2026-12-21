@@ -35,13 +35,14 @@ function isActive(href: string): boolean {
 ---
 
 <header class="site-header">
-  <div class="container header-inner">
+  <div class="header-inner">
     <a class="brand" href={withBase('/')}>
-      <span class="brand-stamp" aria-hidden="true">
-        冬
-      </span>
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M27 5a15 15 0 1 0 8 26A16 16 0 0 1 27 5Z" fill="currentColor"></path>
+        <circle cx="31" cy="10" r="1.6" fill="currentColor"></circle>
+      </svg>
       <span class="brand-text">
-        <span class="brand-title">冬日行程手册</span>
+        <span class="brand-title">冬日手册</span>
         <span class="brand-sub">泰安 · 威海 · 大连</span>
       </span>
     </a>
@@ -59,7 +60,7 @@ function isActive(href: string): boolean {
     </nav>
 
     <details class="mobile-menu">
-      <summary>目录</summary>
+      <summary aria-label="打开目录">目录</summary>
       <nav aria-label="移动端导航">
         {navItems.map((item) => (
           <a
@@ -82,89 +83,88 @@ function isActive(href: string): boolean {
   .site-header {
     position: sticky;
     z-index: 50;
-    top: 0;
-    background: rgba(243, 240, 232, 0.96);
-    border-bottom: 1px solid var(--line);
-    backdrop-filter: blur(8px);
+    top: 14px;
+    width: min(calc(100% - 28px), 1120px);
+    margin: 14px auto 0;
+    border: 1px solid rgb(255 255 255 / 75%);
+    border-radius: var(--radius-pill);
+    background: rgb(251 246 238 / 82%);
+    box-shadow: 0 18px 46px -30px rgb(14 34 51 / 55%);
+    backdrop-filter: blur(18px);
   }
 
   .header-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 64px;
-    gap: var(--space-4);
+    min-height: 58px;
+    gap: 0.75rem;
+    padding: 0.3rem 0.55rem 0.3rem 1rem;
   }
 
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.55rem;
+    flex-shrink: 0;
     color: var(--ink);
     text-decoration: none;
-    flex-shrink: 0;
   }
 
   .brand:hover {
     color: var(--ink);
   }
 
-  .brand-stamp {
-    display: grid;
-    width: 34px;
-    height: 34px;
-    place-items: center;
-    background: var(--accent);
-    color: var(--paper);
-    font-family: var(--font-display);
-    font-size: 1.1rem;
-    font-weight: 700;
-    line-height: 1;
-    border-radius: 2px;
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    color: var(--coral);
   }
 
   .brand-text {
     display: grid;
-    line-height: 1.25;
+    line-height: 1.2;
   }
 
   .brand-title {
     font-family: var(--font-display);
     font-size: 1.05rem;
     font-weight: 600;
+    letter-spacing: 0.04em;
   }
 
   .brand-sub {
     color: var(--ink-muted);
-    font-size: 0.68rem;
-    letter-spacing: 0.06em;
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
   }
 
   .desktop-nav {
     display: none;
     align-items: center;
-    gap: 0.15rem;
+    gap: 0.05rem;
   }
 
   .nav-link {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding: 0.3rem 0.7rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: var(--radius-pill);
     color: var(--ink-muted);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-weight: 550;
     text-decoration: none;
-    border-bottom: 2px solid transparent;
   }
 
   .nav-link:hover {
     color: var(--ink);
+    background: rgb(255 255 255 / 60%);
   }
 
   .nav-link.active {
-    color: var(--ink);
-    border-bottom-color: var(--accent);
+    color: var(--night);
+    background: linear-gradient(120deg, var(--blush), rgb(232 241 243 / 90%));
   }
 
   .mobile-menu {
@@ -175,11 +175,12 @@ function isActive(href: string): boolean {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding: 0.3rem 0.75rem;
-    border: 1px solid var(--ink);
-    border-radius: 2px;
+    padding: 0.3rem 0.95rem;
+    border-radius: var(--radius-pill);
+    background: var(--night);
+    color: var(--cream);
     cursor: pointer;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     font-weight: 600;
     list-style: none;
   }
@@ -190,7 +191,7 @@ function isActive(href: string): boolean {
 
   .mobile-menu summary::after {
     content: '+';
-    margin-left: 0.5rem;
+    margin-left: 0.45rem;
     font-weight: 400;
   }
 
@@ -201,45 +202,53 @@ function isActive(href: string): boolean {
   .mobile-menu nav {
     position: absolute;
     right: 0;
-    top: calc(100% + 0.5rem);
+    top: calc(100% + 0.7rem);
     display: grid;
     min-width: 11rem;
-    padding: 0.4rem;
-    background: var(--surface);
-    border: 1px solid var(--line-strong);
-    box-shadow: 0 12px 28px rgb(22 37 46 / 12%);
+    padding: 0.65rem;
+    border: 1px solid rgb(255 255 255 / 80%);
+    border-radius: var(--radius-md);
+    background: rgb(251 246 238 / 97%);
+    box-shadow: var(--shadow-soft);
   }
 
   .mobile-link {
     display: flex;
     align-items: center;
     min-height: 44px;
-    padding: 0.4rem 0.75rem;
+    padding: 0.35rem 0.8rem;
+    border-radius: var(--radius-pill);
     color: var(--ink);
-    text-decoration: none;
     font-weight: 550;
+    text-decoration: none;
   }
 
   .mobile-link:hover {
-    background: var(--paper);
+    background: rgb(243 221 211 / 60%);
     color: var(--ink);
   }
 
   .mobile-link.active {
-    background: var(--accent-soft);
+    background: linear-gradient(120deg, var(--blush), rgb(232 241 243 / 90%));
   }
 
   .mobile-link--plain {
-    border-top: 1px solid var(--line);
-    margin-top: 0.25rem;
+    margin-top: 0.2rem;
+    color: var(--ink-muted);
   }
 
-  @media (min-width: 960px) {
+  @media (min-width: 980px) {
     .desktop-nav {
       display: flex;
     }
 
     .mobile-menu {
+      display: none;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .brand-sub {
       display: none;
     }
   }

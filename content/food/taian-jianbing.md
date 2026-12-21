@@ -7,6 +7,11 @@ budgetFit: fits
 order: 3
 summary: 薄韧的煎饼卷大葱和酱，越嚼越香，也扛饿。
 note: 爬山当天可以买一张带着，但别把它当成午饭的全部。
+image:
+  src: /images/food/taian-jianbing.svg
+  alt: 一卷煎饼露出翠绿的大葱插画
+  credit: 本站原创插画
+  license: 原创插画
 status: confirmed
 sources: [taian-food]
 ---

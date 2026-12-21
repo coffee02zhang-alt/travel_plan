@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="t d">
+  <title id="t">鲅鱼水饺插画</title><desc id="d">白瓷盘里摆着一圈鼓鼓的鱼水饺，旁边有一小碟蘸汁。</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e3eff3"/><stop offset="1" stop-color="#f0ddd2"/></linearGradient><radialGradient id="p" cx=".45" cy=".35" r=".7"><stop stop-color="#fffef9"/><stop offset="1" stop-color="#dce7e8"/></radialGradient></defs>
+  <rect width="800" height="600" fill="url(#bg)"/><circle cx="140" cy="120" r="110" fill="#fff" opacity=".3"/>
+  <ellipse cx="380" cy="500" rx="270" ry="36" fill="#3d5c66" opacity=".14"/><ellipse cx="375" cy="330" rx="260" ry="178" fill="url(#p)"/><ellipse cx="375" cy="330" rx="205" ry="132" fill="none" stroke="#c9d9db" stroke-width="3"/>
+  <g fill="#fffdf4" stroke="#d9d4c3" stroke-width="3">
+    <path d="M208 290c22-70 78-92 120-52 28 26 30 72 8 104-34 8-92 2-128-52Z"/>
+    <path d="M298 220c20-64 78-84 118-44 26 26 26 72 2 102-34 10-90 2-120-58Z"/>
+    <path d="M400 210c22-60 78-78 116-38 24 26 22 68 0 96-34 10-86 4-116-58Z"/>
+    <path d="M486 250c22-56 72-72 108-36 22 24 20 62 0 88-32 10-80 4-108-52Z"/>
+    <path d="M220 370c22-56 72-72 108-36 22 24 20 64 0 90-32 8-80 2-108-54Z"/>
+    <path d="M320 372c22-58 74-74 112-38 22 24 20 66 0 92-34 8-84 2-112-54Z"/>
+    <path d="M430 358c22-56 72-72 108-36 22 24 20 62 0 88-32 10-80 4-108-52Z"/>
+  </g>
+  <g fill="none" stroke="#c4beae" stroke-width="3" stroke-linecap="round"><path d="M240 274c22-8 34-16 44-30M330 204c18-8 30-16 40-28M432 192c18-8 30-16 38-28M516 234c16-8 26-14 34-24M252 352c18-8 28-14 36-26M354 354c18-8 28-14 36-26M462 340c16-8 26-14 34-24"/></g>
+  <g><ellipse cx="662" cy="358" rx="92" ry="68" fill="#f8f5e9"/><ellipse cx="662" cy="346" rx="72" ry="49" fill="#6a3c2c"/><path d="M620 342c22-10 56-10 82 0" stroke="#a4644b" stroke-width="4" fill="none" opacity=".7"/></g>
+</svg>

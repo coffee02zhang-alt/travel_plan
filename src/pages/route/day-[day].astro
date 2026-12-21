@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { getCollection, render } from 'astro:content';
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import StatusLabel from '../../components/StatusLabel.astro';
 import SourceList from '../../components/SourceList.astro';
@@ -32,8 +32,6 @@ interface Props {
 
 const { entry, previous, next, allDays } = Astro.props;
 const day = entry.data;
-const { Content } = await render(entry);
-
 const city = (await getCollection('cities')).find((item) => item.id === day.city);
 const attractions = new Map(
   (await getCollection('attractions')).map((item) => [item.id, item.data])
@@ -47,6 +45,30 @@ const checkedOn = latestAccessed(day.sources);
 ---
 
 <BaseLayout title={`第 ${day.day} 天：${day.title}`} description={day.summary}>
+  <header class:list={['day-hero', `day-hero--${day.city}`]}>
+    <div class="container day-hero-inner">
+      <div class="day-hero-copy">
+        <p class="eyebrow">
+          第 {day.day} 天 · {formatDate(day.date)} · {weekday(day.date)} ·{' '}
+          {city?.data.name ?? day.city}
+        </p>
+        <h1>{day.title}</h1>
+        <p class="lead">{day.summary}</p>
+        <p class="day-glance">
+          <span>
+            {day.walking.estimate} · {walkingMeta[day.walking.level]}
+          </span>
+          <span>当天约 {formatYuan(daySpend)}</span>
+          <span>票或预约 {bookingCount} 项</span>
+        </p>
+        <StatusLabel status={day.status} date={checkedOn} />
+      </div>
+      <div class="day-ghost" aria-hidden="true">
+        {String(day.day).padStart(2, '0')}
+      </div>
+    </div>
+  </header>
+
   <div class="container">
     <nav class="breadcrumb" aria-label="面包屑">
       <a href={withBase('/')}>首页</a>
@@ -56,55 +78,25 @@ const checkedOn = latestAccessed(day.sources);
       <span>第 {day.day} 天</span>
     </nav>
 
-    <header class="page-head day-head">
-      <p class="eyebrow">
-        第 {day.day} 天 · {formatDate(day.date)} · {weekday(day.date)} ·{' '}
-        {city?.data.name ?? day.city}
-      </p>
-      <h1>{day.title}</h1>
-      <p class="lead">{day.summary}</p>
-
-      <div class="glance" aria-label="当天要点">
-        <div class="glance-item">
-          <span class="glance-label">步行</span>
-          <strong>{day.walking.estimate}</strong>
-          <small>{walkingMeta[day.walking.level]}</small>
-        </div>
-        <div class="glance-item">
-          <span class="glance-label">当日固定花费</span>
-          <strong class="numeric">{formatYuan(daySpend)}</strong>
-          <small>不含可选加项</small>
-        </div>
-        <div class="glance-item">
-          <span class="glance-label">需票或预约</span>
-          <strong class="numeric">{bookingCount} 项</strong>
-          <small>票证随身带</small>
-        </div>
-        <div class="glance-item">
-          <span class="glance-label">资料状态</span>
-          <StatusLabel status={day.status} date={checkedOn} />
-          <small>不是实时信息</small>
-        </div>
-      </div>
-    </header>
-
     <div class="page-grid page-grid--sidebar day-layout">
       <div class="day-main">
         <section aria-labelledby="timeline-title">
-          <div class="block-head">
-            <p class="eyebrow">按时间走</p>
-            <h2 id="timeline-title">当天安排</h2>
-          </div>
+          <h2 id="timeline-title" class="day-h2">
+            当天安排
+          </h2>
           <ol class="timeline">
             {day.schedule.map((item) => {
               const attraction = item.attraction ? attractions.get(item.attraction) : undefined;
               return (
                 <li class="timeline-item">
                   <p class="timeline-time numeric">{item.time}</p>
+                  <div class="timeline-rail" aria-hidden="true">
+                    <span></span>
+                  </div>
                   <div class="timeline-body">
                     <div class="timeline-title-row">
                       <h3>{item.title}</h3>
-                      {item.booking && <span class="tag tag--book">票 / 预约</span>}
+                      {item.booking && <span class="tag">票 / 预约</span>}
                     </div>
                     <p>{item.detail}</p>
                     {(item.transport || item.place) && (
@@ -118,7 +110,7 @@ const checkedOn = latestAccessed(day.sources);
                         class="text-link timeline-link"
                         href={withBase(`/attractions/${item.attraction}/`)}
                       >
-                        看{attraction.name}的冬季说明
+                        看{attraction.name}
                       </a>
                     )}
                   </div>
@@ -128,11 +120,22 @@ const checkedOn = latestAccessed(day.sources);
           </ol>
         </section>
 
-        <section class="day-block" aria-labelledby="planb-title">
-          <div class="block-head">
-            <p class="eyebrow">计划变了也不慌</p>
-            <h2 id="planb-title">天气和延误备选</h2>
+        <section class="recommend-box" aria-labelledby="recommend-title">
+          <span class="recommend-mark" aria-hidden="true">
+            “
+          </span>
+          <div>
+            <p class="eyebrow" id="recommend-title">
+              今日推荐
+            </p>
+            <p class="recommend-text">{day.recommendation}</p>
           </div>
+        </section>
+
+        <section class="day-block" aria-labelledby="planb-title">
+          <h2 id="planb-title" class="day-h2">
+            如果变天
+          </h2>
           <dl class="planb-list">
             {day.planB.map((item) => (
               <div>
@@ -144,10 +147,9 @@ const checkedOn = latestAccessed(day.sources);
         </section>
 
         <section class="day-block" aria-labelledby="prepare-title">
-          <div class="block-head">
-            <p class="eyebrow">前一晚收好</p>
-            <h2 id="prepare-title">今天要带的东西</h2>
-          </div>
+          <h2 id="prepare-title" class="day-h2">
+            出门带上
+          </h2>
           <ul class="prepare-list">
             {day.prepare.map((item) => (
               <li>{item}</li>
@@ -155,23 +157,13 @@ const checkedOn = latestAccessed(day.sources);
           </ul>
         </section>
 
-        <section class="day-block day-notes">
-          <div class="block-head">
-            <p class="eyebrow">多知道一点</p>
-            <h2>为什么这样安排</h2>
-          </div>
-          <div class="prose">
-            <Content />
-          </div>
-        </section>
-
         <SourceList ids={day.sources} />
       </div>
 
       <aside class="day-aside">
         <section class="cost-box" aria-labelledby="day-cost-title">
-          <p class="eyebrow">今天花多少</p>
-          <h2 id="day-cost-title">固定支出</h2>
+          <p class="eyebrow">今日花费</p>
+          <h2 id="day-cost-title">当天费用</h2>
           <ul class="cost-lines">
             {dayItems.map((item) => (
               <li>
@@ -179,11 +171,7 @@ const checkedOn = latestAccessed(day.sources);
                   <span>{item.label}</span>
                   <strong class="numeric">{formatYuan(item.amount)}</strong>
                 </div>
-                {item.status !== 'confirmed' && (
-                  <div class="cost-status">
-                    <StatusLabel status={item.status} />
-                  </div>
-                )}
+                {item.status !== 'confirmed' && <StatusLabel status={item.status} />}
                 {item.note && <p>{item.note}</p>}
               </li>
             ))}
@@ -193,12 +181,12 @@ const checkedOn = latestAccessed(day.sources);
             <strong class="numeric">{formatYuan(daySpend)}</strong>
           </div>
           <a class="text-link cost-link" href={withBase('/budget/')}>
-            看全程预算
+            全程费用
           </a>
         </section>
 
         <nav class="day-switch" aria-label="切换日期">
-          <p class="eyebrow">七天目录</p>
+          <p class="eyebrow">七天</p>
           <ol>
             {allDays.map((item) => (
               <li>
@@ -207,8 +195,8 @@ const checkedOn = latestAccessed(day.sources);
                   aria-current={item.data.day === day.day ? 'page' : undefined}
                   class:list={['switch-link', { active: item.data.day === day.day }]}
                 >
-                  <span class="numeric">D{item.data.day}</span>
-                  <span>{formatShortDate(item.data.date)}</span>
+                  <span class="switch-num numeric">{item.data.day}</span>
+                  <span class="switch-day">{formatShortDate(item.data.date)}</span>
                   <span class="switch-title">{item.data.title}</span>
                 </a>
               </li>
@@ -244,96 +232,170 @@ const checkedOn = latestAccessed(day.sources);
 </BaseLayout>
 
 <style>
-  .day-head h1 {
-    font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
-    line-height: 1.2;
+  .day-hero {
+    --day-glow: rgb(232 187 120 / 55%);
+    position: relative;
+    margin-top: -72px;
+    padding: 132px 0 clamp(2.5rem, 5vw, 4rem);
+    overflow: hidden;
+    border-radius: 0 0 56px 56px;
+    background:
+      radial-gradient(520px 340px at 88% 10%, var(--day-glow), transparent 70%),
+      radial-gradient(440px 300px at 4% 100%, rgb(200 222 233 / 55%), transparent 70%),
+      linear-gradient(150deg, var(--cream), var(--paper));
   }
 
-  .glance {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1px;
-    margin-top: 2rem;
-    background: var(--line);
-    border: 1px solid var(--line);
+  .day-hero--weihai {
+    --day-glow: rgb(184 219 230 / 78%);
   }
 
-  .glance-item {
+  .day-hero--dalian {
+    --day-glow: rgb(243 221 211 / 90%);
+  }
+
+  .day-hero-inner {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.2rem;
-    padding: 0.9rem 1rem;
-    background: var(--surface);
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
   }
 
-  .glance-label {
-    color: var(--ink-muted);
-    font-size: 0.72rem;
-    letter-spacing: 0.06em;
-  }
-
-  .glance-item strong {
-    font-size: 1.08rem;
-    line-height: 1.45;
-  }
-
-  .glance-item small {
-    color: var(--ink-muted);
-    font-size: 0.75rem;
-  }
-
-  .day-main,
-  .day-aside {
+  .day-hero-copy {
     min-width: 0;
   }
 
-  .block-head {
-    margin-bottom: 1.25rem;
+  .day-hero h1 {
+    margin-top: 0.6rem;
+    max-width: 15em;
+    font-size: clamp(2.3rem, 1.7rem + 2.6vw, 4.2rem);
+    line-height: 1.14;
   }
 
-  .block-head h2 {
-    margin-top: 0.25rem;
-    font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+  .day-hero .lead {
+    margin-top: 0.9rem;
+    max-width: 34em;
+  }
+
+  .day-glance {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0;
+    margin-block: 1rem 0.8rem;
+    color: var(--ink-muted);
+    font-size: 0.88rem;
+  }
+
+  .day-glance span + span::before {
+    content: '·';
+    margin-inline: 0.6rem;
+    color: var(--line-strong);
+  }
+
+  .day-ghost {
+    flex-shrink: 0;
+    color: rgb(23 42 54 / 8%);
+    font-family: var(--font-accent);
+    font-size: clamp(5rem, 10vw, 9rem);
+    font-style: italic;
+    line-height: 0.75;
+    user-select: none;
+  }
+
+  .day-layout {
+    margin-top: 2rem;
+  }
+
+  .day-main {
+    min-width: 0;
+  }
+
+  .day-h2 {
+    margin-bottom: 1.2rem;
+    font-size: clamp(1.8rem, 1.45rem + 1.2vw, 2.4rem);
   }
 
   .timeline {
     margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--line-strong);
   }
 
   .timeline-item {
     display: grid;
-    grid-template-columns: 4.8rem minmax(0, 1fr);
-    gap: 0.9rem;
-    padding-block: 1.15rem;
-    border-bottom: 1px solid var(--line);
+    grid-template-columns: 4.9rem 1.2rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
   }
 
   .timeline-time {
     padding-top: 0.12rem;
-    color: var(--accent);
-    font-size: 0.9rem;
-    font-weight: 700;
+    color: var(--coral-deep);
+    font-family: var(--font-accent);
+    font-size: 1.02rem;
+    font-style: italic;
+    font-weight: 600;
     line-height: 1.5;
+  }
+
+  .timeline-rail {
+    position: relative;
+    align-self: stretch;
+    min-height: 100%;
+  }
+
+  .timeline-rail::before {
+    content: '';
+    position: absolute;
+    top: 0.35rem;
+    bottom: -0.35rem;
+    left: 50%;
+    width: 1px;
+    background: linear-gradient(180deg, var(--apricot), var(--ice));
+  }
+
+  .timeline-item:first-child .timeline-rail::before {
+    top: 0.35rem;
+    background: linear-gradient(180deg, transparent, var(--apricot) 30%, var(--ice));
+  }
+
+  .timeline-item:last-child .timeline-rail::before {
+    bottom: 0.4rem;
+    background: linear-gradient(180deg, var(--apricot), transparent);
+  }
+
+  .timeline-rail span {
+    position: absolute;
+    z-index: 1;
+    top: 0.42rem;
+    left: 50%;
+    width: 0.62rem;
+    height: 0.62rem;
+    border-radius: 50%;
+    background: var(--coral);
+    box-shadow: 0 0 0 4px rgb(244 198 165 / 45%);
+    transform: translateX(-50%);
+  }
+
+  .timeline-body {
+    padding-bottom: 2rem;
+    min-width: 0;
   }
 
   .timeline-title-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem 0.6rem;
+    gap: 0.4rem 0.65rem;
   }
 
   .timeline-body h3 {
-    font-size: 1.08rem;
+    font-size: 1.24rem;
+    line-height: 1.45;
   }
 
   .timeline-body > p {
     margin-top: 0.35rem;
-    line-height: 1.75;
+    line-height: 1.82;
   }
 
   .timeline-meta {
@@ -345,103 +407,129 @@ const checkedOn = latestAccessed(day.sources);
   }
 
   .timeline-link {
-    margin-top: 0.4rem;
+    margin-top: 0.45rem;
     font-size: var(--text-sm);
   }
 
   .tag {
     display: inline-flex;
     align-items: center;
-    padding: 0.08rem 0.4rem;
-    border: 1px solid var(--line-strong);
-    border-radius: 2px;
+    padding: 0.1rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: var(--blush);
+    color: #8f3528;
     font-size: 0.7rem;
-    font-weight: 600;
+    font-weight: 650;
     letter-spacing: 0.04em;
   }
 
-  .tag--book {
-    border-color: var(--teal);
-    color: var(--teal);
-    background: var(--teal-soft);
+  .recommend-box {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    margin: 0.5rem 0 2.5rem;
+    padding: clamp(1.4rem, 3vw, 2rem);
+    border-radius: 36px;
+    background:
+      radial-gradient(240px 140px at 100% 0%, rgb(255 255 255 / 55%), transparent 70%),
+      linear-gradient(125deg, var(--blush), #f8e3d6 52%, var(--mist));
+    box-shadow: var(--shadow-soft);
+  }
+
+  .recommend-mark {
+    color: var(--coral);
+    font-family: var(--font-accent);
+    font-size: 4.2rem;
+    font-style: italic;
+    line-height: 0.85;
+  }
+
+  .recommend-text {
+    margin-top: 0.35rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.65rem);
+    font-weight: 600;
+    line-height: 1.55;
   }
 
   .day-block {
-    margin-top: 2.8rem;
+    margin-top: 2.5rem;
   }
 
   .planb-list {
     display: grid;
-    gap: 0;
-    border-top: 1px solid var(--line-strong);
+    margin: 0;
   }
 
   .planb-list div {
     display: grid;
-    grid-template-columns: minmax(8rem, 0.65fr) minmax(0, 1fr);
+    grid-template-columns: minmax(8rem, 0.55fr) minmax(0, 1fr);
     gap: 1rem;
-    padding-block: 0.9rem;
-    border-bottom: 1px solid var(--line);
+    padding-block: 0.95rem;
+    border-top: 1px solid rgb(23 42 54 / 12%);
+  }
+
+  .planb-list div:last-child {
+    border-bottom: 1px solid rgb(23 42 54 / 12%);
   }
 
   .planb-list dt {
-    color: var(--danger);
-    font-size: 0.9rem;
+    color: var(--coral-deep);
+    font-size: 0.92rem;
     font-weight: 650;
-    line-height: 1.65;
+    line-height: 1.7;
   }
 
   .planb-list dd {
-    line-height: 1.7;
+    line-height: 1.8;
   }
 
   .prepare-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.55rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   .prepare-list li {
-    padding: 0.4rem 0.7rem;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    font-size: 0.92rem;
+    padding: 0.45rem 0.95rem;
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 62%);
+    box-shadow: inset 0 0 0 1px rgb(23 42 54 / 8%);
+    font-size: 0.9rem;
     line-height: 1.55;
-  }
-
-  .day-notes .prose {
-    padding-top: 0.25rem;
-    border-top: 1px solid var(--line);
   }
 
   .day-aside {
     display: grid;
-    gap: 1rem;
+    gap: 1.2rem;
   }
 
   .cost-box {
-    padding: 1.2rem;
-    background: var(--surface);
-    border: 1px solid var(--line);
+    padding: 1.35rem;
+    border-radius: 32px;
+    background: rgb(255 255 255 / 62%);
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(8px);
   }
 
   .cost-box h2 {
-    margin-top: 0.2rem;
-    font-size: 1.35rem;
+    margin-top: 0.15rem;
+    font-size: 1.45rem;
   }
 
   .cost-lines {
-    margin: 1rem 0 0;
+    margin: 0.9rem 0 0;
     padding: 0;
     list-style: none;
   }
 
   .cost-lines li {
-    padding-block: 0.65rem;
-    border-top: 1px solid var(--line);
+    padding-block: 0.7rem;
+    border-top: 1px solid rgb(23 42 54 / 10%);
   }
 
   .cost-line-top {
@@ -449,7 +537,7 @@ const checkedOn = latestAccessed(day.sources);
     align-items: baseline;
     justify-content: space-between;
     gap: 0.75rem;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     font-weight: 600;
   }
 
@@ -457,15 +545,15 @@ const checkedOn = latestAccessed(day.sources);
     flex-shrink: 0;
   }
 
-  .cost-status {
-    margin-top: 0.3rem;
+  .cost-lines .status {
+    margin-top: 0.35rem;
   }
 
   .cost-lines p {
     margin-top: 0.3rem;
     color: var(--ink-muted);
-    font-size: 0.8rem;
-    line-height: 1.55;
+    font-size: 0.79rem;
+    line-height: 1.6;
   }
 
   .cost-total {
@@ -473,14 +561,14 @@ const checkedOn = latestAccessed(day.sources);
     align-items: baseline;
     justify-content: space-between;
     margin-top: 0.25rem;
-    padding-top: 0.75rem;
-    border-top: 2px solid var(--ink);
+    padding-top: 0.85rem;
+    border-top: 1px solid rgb(23 42 54 / 22%);
     font-weight: 650;
   }
 
   .cost-total strong {
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: 1.65rem;
   }
 
   .cost-link {
@@ -489,38 +577,43 @@ const checkedOn = latestAccessed(day.sources);
   }
 
   .day-switch {
-    padding: 1.2rem;
-    border: 1px solid var(--line);
+    padding: 1.2rem 0.3rem;
   }
 
   .day-switch ol {
-    margin: 0.6rem 0 0;
+    display: grid;
+    gap: 0.3rem;
+    margin: 0.7rem 0 0;
     padding: 0;
     list-style: none;
   }
 
   .switch-link {
     display: grid;
-    grid-template-columns: 1.8rem 2.8rem minmax(0, 1fr);
-    gap: 0.4rem;
+    grid-template-columns: 1.3rem 2.8rem minmax(0, 1fr);
+    gap: 0.35rem;
     align-items: baseline;
-    padding: 0.45rem 0.35rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-pill);
     color: var(--ink-muted);
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     text-decoration: none;
-    border-left: 2px solid transparent;
   }
 
   .switch-link:hover {
-    background: var(--surface);
+    background: rgb(255 255 255 / 60%);
     color: var(--ink);
   }
 
   .switch-link.active {
-    border-left-color: var(--accent);
-    background: var(--accent-soft);
+    background: linear-gradient(120deg, var(--blush), rgb(232 241 243 / 90%));
     color: var(--ink);
     font-weight: 600;
+  }
+
+  .switch-num {
+    font-family: var(--font-accent);
+    font-style: italic;
   }
 
   .switch-title {
@@ -532,41 +625,35 @@ const checkedOn = latestAccessed(day.sources);
   .pager {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 0.75rem;
-    margin-top: 2rem;
-    padding-top: 1.4rem;
-    border-top: 1px solid var(--line-strong);
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgb(23 42 54 / 12%);
   }
 
   .pager-link {
     display: grid;
-    gap: 0.2rem;
-    padding: 0.85rem 1rem;
-    border: 1px solid var(--line);
+    gap: 0.25rem;
     color: var(--ink);
     text-decoration: none;
-    background: var(--surface);
   }
 
-  .pager-link:hover {
-    border-color: var(--ink);
-    color: var(--ink);
+  .pager-link strong {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .pager-link:hover strong {
+    color: var(--coral-deep);
   }
 
   .pager-link--next {
     text-align: right;
   }
 
-  .pager-link strong {
-    font-size: 0.95rem;
-    line-height: 1.5;
-  }
-
-  @media (min-width: 600px) {
-    .glance {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
+  @media (min-width: 620px) {
     .pager {
       grid-template-columns: 1fr 1fr;
     }
@@ -575,34 +662,62 @@ const checkedOn = latestAccessed(day.sources);
   @media (min-width: 900px) {
     .day-aside {
       position: sticky;
-      top: 88px;
+      top: 96px;
     }
   }
 
   @media (max-width: 639px) {
+    .day-ghost {
+      display: none;
+    }
+
     .timeline-item {
-      grid-template-columns: 1fr;
-      gap: 0.25rem;
+      grid-template-columns: 3.9rem 1rem minmax(0, 1fr);
+      gap: 0.55rem;
     }
 
     .planb-list div {
       grid-template-columns: 1fr;
       gap: 0.2rem;
     }
+
+    .recommend-box {
+      grid-template-columns: 1fr;
+      gap: 0.2rem;
+    }
+
+    .recommend-mark {
+      height: 2.2rem;
+      font-size: 3.4rem;
+    }
   }
 
   @media print {
+    .day-hero {
+      margin-top: 0;
+      padding: 0 0 1rem;
+      border-radius: 0;
+      background: #fff;
+    }
+
+    .day-ghost,
     .day-aside,
     .pager {
       display: none !important;
     }
 
-    .glance {
-      margin-top: 1rem;
+    .recommend-box {
+      background: #fff;
+      box-shadow: none;
+      border: 1px solid #bbb;
+      border-radius: 0;
+      margin-block: 1rem;
+      padding: 0.8rem;
     }
 
     .timeline-item,
-    .planb-list div {
+    .planb-list div,
+    .recommend-box {
       break-inside: avoid;
     }
 
@@ -610,14 +725,14 @@ const checkedOn = latestAccessed(day.sources);
       display: none;
     }
 
-    .day-block,
-    .day-notes {
-      margin-top: 1.2rem;
-    }
-
     .prepare-list li {
       background: #fff;
+      border: 1px solid #ddd;
       break-inside: avoid;
+    }
+
+    .day-block {
+      margin-top: 1.2rem;
     }
   }
 </style>

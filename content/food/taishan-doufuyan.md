@@ -7,6 +7,11 @@ budgetFit: careful
 order: 1
 summary: 一桌以豆腐为主角的多种做法，是泰安最有辨识度的一顿。
 note: 两个人不必点整桌宴席，单点锅塌豆腐、三美豆腐等两三样就够。
+image:
+  src: /images/food/taishan-doufuyan.svg
+  alt: 白瓷盘里的豆腐块、酱汁和葱花插画
+  credit: 本站原创插画
+  license: 原创插画
 status: confirmed
 sources: [taian-food]
 ---

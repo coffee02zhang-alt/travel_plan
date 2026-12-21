@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="t d">
+  <title id="t">杂鱼贴饼子插画</title><desc id="d">一只深色铁锅里炖着小鱼，锅边贴着一圈金黄的玉米饼子。</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4ead7"/><stop offset="1" stop-color="#dfc19f"/></linearGradient><radialGradient id="pot" cx=".45" cy=".4" r=".65"><stop stop-color="#41494a"/><stop offset="1" stop-color="#242b2c"/></radialGradient></defs>
+  <rect width="800" height="600" fill="url(#bg)"/><circle cx="660" cy="120" r="110" fill="#fff" opacity=".3"/>
+  <ellipse cx="400" cy="335" rx="275" ry="200" fill="url(#pot)"/><ellipse cx="400" cy="345" rx="225" ry="150" fill="#b8783f"/><ellipse cx="400" cy="355" rx="200" ry="125" fill="#d19a5d"/>
+  <g fill="#e9bd6f" stroke="#c69244" stroke-width="3"><ellipse cx="230" cy="278" rx="58" ry="34" transform="rotate(-48 230 278)"/><ellipse cx="570" cy="276" rx="58" ry="34" transform="rotate(48 570 276)"/><ellipse cx="400" cy="208" rx="62" ry="34"/><ellipse cx="248" cy="420" rx="54" ry="32" transform="rotate(42 248 420)"/><ellipse cx="552" cy="420" rx="54" ry="32" transform="rotate(-42 552 420)"/></g>
+  <g fill="#8a563a"><path d="M292 346c58-46 140-44 196 0-30 18-42 38-46 62-34-30-84-42-150-62Z"/><path d="M412 376c44-34 102-34 144 0-26 14-38 30-44 52-26-22-56-34-100-52Z" opacity=".85"/></g>
+  <g fill="#f3d89c"><circle cx="308" cy="334" r="5"/><circle cx="348" cy="350" r="4"/><circle cx="476" cy="370" r="5"/><circle cx="520" cy="384" r="4"/></g>
+  <g fill="#6fa166"><circle cx="380" cy="330" r="6"/><circle cx="446" cy="350" r="5"/><circle cx="540" cy="412" r="5"/><circle cx="270" cy="380" r="5"/></g>
+</svg>

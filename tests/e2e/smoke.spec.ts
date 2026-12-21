@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { parse } from 'yaml';
 import { summarizeBudget } from '../../src/lib/budget';
@@ -6,6 +6,10 @@ import { summarizeBudget } from '../../src/lib/budget';
 const budgetData = parse(readFileSync('content/budget.yaml', 'utf8'));
 const summary = summarizeBudget(budgetData);
 const yuan = (amount: number) => `¥${amount.toLocaleString('zh-CN')}`;
+const attractionSlugs = readdirSync('content/attractions')
+  .filter((file) => file.endsWith('.md'))
+  .map((file) => file.replace(/\.md$/, ''));
+const foodCount = readdirSync('content/food').filter((file) => file.endsWith('.md')).length;
 
 const keyPages = [
   '/',
@@ -26,9 +30,9 @@ test('home shows the trip, price and route', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toContainText('泰山、海风');
   await expect(page.getByText('泰安').first()).toBeVisible();
   await expect(page.getByText(yuan(summary.cap)).first()).toBeVisible();
-  await page.getByRole('link', { name: '看七天路线' }).first().click();
+  await page.getByRole('link', { name: '七天行程' }).first().click();
   await expect(page).toHaveURL(/\/route\/$/);
-  await expect(page.getByRole('heading', { name: '从山到海，七天不用赶' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '七天路线', level: 1 })).toBeVisible();
 });
 
 test('can open a day from the route overview', async ({ page }) => {
@@ -110,4 +114,63 @@ test('favicon and social image are present', async ({ page }) => {
   expect(iconResponse.ok()).toBe(true);
   const social = await page.locator('meta[property="og:image"]').getAttribute('content');
   expect(social).toMatch(/og-default\.png$/);
+});
+
+test('every attraction and food entry shows an image with alt text and credit', async ({
+  page,
+}) => {
+  for (const [path, selector, cardSelector, creditSelector, expected] of [
+    ['/attractions/', '.mosaic-art img', '.mosaic-card', '.mosaic-credit', attractionSlugs.length],
+    ['/food/', '.food-art img', '.food-row', '.food-art figcaption', foodCount],
+  ] as const) {
+    await page.goto(path);
+    const cards = page.locator(cardSelector);
+    const images = page.locator(selector);
+    expect(await cards.count()).toBe(expected);
+    expect(await images.count()).toBe(expected);
+    for (let index = 0; index < expected; index += 1) {
+      const image = images.nth(index);
+      await image.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth))
+        .toBeGreaterThan(0);
+      expect((await image.getAttribute('alt'))?.trim().length).toBeGreaterThan(0);
+      const box = await image.boundingBox();
+      expect(box).not.toBeNull();
+      const ratio = box!.width / box!.height;
+      expect(ratio, `${path} 第 ${index + 1} 张图宽高比异常`).toBeGreaterThan(1.2);
+      expect(ratio, `${path} 第 ${index + 1} 张图宽高比异常`).toBeLessThan(1.45);
+      expect(
+        (await cards.nth(index).locator(creditSelector).innerText()).trim().length
+      ).toBeGreaterThan(0);
+    }
+  }
+
+  await page.goto('/');
+  for (const image of await page.locator('.shot img').all()) {
+    await expect
+      .poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
+  }
+  expect(await page.locator('.hero-credit').innerText()).toContain('CC BY');
+
+  for (const slug of attractionSlugs) {
+    await page.goto(`/attractions/${slug}/`);
+    const image = page.locator('.cover img');
+    await expect
+      .poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
+    expect((await page.locator('.cover figcaption').innerText()).trim().length).toBeGreaterThan(0);
+  }
+
+  for (const slug of ['taian', 'weihai', 'dalian']) {
+    await page.goto(`/cities/${slug}/`);
+    const image = page.locator('.city-cover img');
+    await expect
+      .poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
+    expect(
+      (await page.locator('.city-cover figcaption').innerText()).trim().length
+    ).toBeGreaterThan(0);
+  }
 });

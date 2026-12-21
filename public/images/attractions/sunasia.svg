@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="title desc">
+  <title id="title">室内海洋馆插画</title>
+  <desc id="desc">深蓝色海底隧道里，光线从上方落下，鱼群、水母和鳐鱼从头顶游过。</desc>
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#163d5c"/>
+      <stop offset=".6" stop-color="#215d78"/>
+      <stop offset="1" stop-color="#0d263e"/>
+    </linearGradient>
+    <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6e3b7" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#f6e3b7" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#a9e3e3" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#a9e3e3" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#sea)"/>
+  <ellipse cx="400" cy="280" rx="410" ry="300" fill="url(#glow)"/>
+  <path d="M90 0h120L120 600H0Z" fill="url(#ray)"/>
+  <path d="M300 0h80L250 600h-70Z" fill="url(#ray)" opacity=".7"/>
+  <path d="M560 0h70L450 600h-60Z" fill="url(#ray)" opacity=".45"/>
+  <g fill="none" stroke="#9fd6db" stroke-width="6" opacity=".35">
+    <path d="M0 200c150 80 250 70 400 0s250-80 400 0"/>
+    <path d="M0 235c150 80 250 70 400 0s250-80 400 0"/>
+  </g>
+  <g fill="#e7a57c" opacity=".9">
+    <path d="M150 190c22-14 50-14 72 0-18 8-28 18-36 32-8-14-18-24-36-32Z"/>
+    <path d="M590 260c18-12 42-12 60 0-15 6-24 14-30 26-7-12-15-20-30-26Z"/>
+    <path d="M680 150c14-9 32-9 46 0-12 5-18 11-23 20-5-9-11-15-23-20Z"/>
+  </g>
+  <g fill="#f6d6a8">
+    <path d="M220 330c42-40 104-54 162-32-34 24-54 58-62 100-34-42-68-56-100-68Z"/>
+    <path d="M382 298c30 12 60 12 90 0-28 8-38 26-46 44-10-20-20-34-44-44Z" opacity=".85"/>
+    <circle cx="238" cy="332" r="5" fill="#14344c"/>
+  </g>
+  <g fill="none" stroke="#bfe7e7" stroke-width="4" stroke-linecap="round" opacity=".7">
+    <path d="M128 400c0 28 18 28 18 0 0-20-9-20-9-38 0-18-18-18-18 0"/>
+    <path d="M660 370c0 24 15 24 15 0 0-17-7-17-7-32 0-15-15-15-15 0"/>
+  </g>
+  <g fill="#fff" opacity=".65">
+    <circle cx="92" cy="120" r="5"/><circle cx="110" cy="76" r="3"/><circle cx="480" cy="110" r="4"/><circle cx="510" cy="70" r="2.5"/><circle cx="340" cy="420" r="4"/><circle cx="700" cy="450" r="3"/><circle cx="580" cy="170" r="2.5"/><circle cx="420" cy="520" r="5"/>
+  </g>
+  <path d="M0 480c180-50 320 40 480 0s230-30 320 10v110H0Z" fill="#0a1e31" opacity=".55"/>
+  <g fill="none" stroke="#78b9bd" stroke-width="3" opacity=".45">
+    <path d="M60 600c60-230 180-340 340-400M740 600c-40-200-150-310-300-370"/>
+  </g>
+</svg>
